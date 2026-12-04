@@ -10,7 +10,7 @@
     4,
     3
   ],
-  "releaseNotesVersionCode": 16,
+  "releaseNotesVersionCode": 17,
   "locales": {
     "en": {
       "playLanguages": [
@@ -27,7 +27,7 @@
         "shortDescription": "Gallery app: delete duplicate photos, hide private ones, back up originals",
         "video": "https://www.youtube.com/watch?v=KWMlLVyj3IU"
       },
-      "releaseNotes": "You can now report an AI result as inappropriate, right from the editor."
+      "releaseNotes": "A smaller download: the face and scene models now arrive after install. Fixes a crash while analysing a large photo library."
     },
     "ja": {
       "playLanguages": [
@@ -44,7 +44,7 @@
         "shortDescription": "重複写真やブレた写真をスワイプで削除して容量を空けるギャラリー。写真を隠す・AI 編集・元の画質でバックアップも。",
         "video": "https://www.youtube.com/watch?v=kLPCBIHNpDM"
       },
-      "releaseNotes": "AI の結果を、編集画面から不適切として報告できるようになりました。"
+      "releaseNotes": "ダウンロードが小さくなりました（顔と場面のモデルはインストール後に届きます）。写真の多いライブラリの解析中に落ちる問題を直しました。"
     },
     "zh": {
       "playLanguages": [
@@ -61,7 +61,7 @@
         "shortDescription": "删除重复和模糊照片、释放空间的相册。还能隐藏私密照片、AI 编辑并以原画质备份。",
         "video": "https://www.youtube.com/watch?v=Nn-3Ru4rL-g"
       },
-      "releaseNotes": "现在可以直接在编辑器中将 AI 结果举报为不当内容。"
+      "releaseNotes": "下载更小：人脸和场景模型改为安装后下载。修复了分析大型照片库时崩溃的问题。"
     },
     "zh-TW": {
       "playLanguages": [
@@ -78,7 +78,7 @@
         "shortDescription": "刪除重複和模糊相片、釋放空間的圖庫 App。還能隱藏私密相片、AI 編輯並以原畫質備份。",
         "video": "https://www.youtube.com/watch?v=SZT-pCAjv0o"
       },
-      "releaseNotes": "現在可以直接在編輯器中將 AI 結果檢舉為不當內容。"
+      "releaseNotes": "下載更小：臉孔與場景模型改為安裝後下載。修正分析大型相片庫時當機的問題。"
     },
     "ko": {
       "playLanguages": [
@@ -95,7 +95,7 @@
         "shortDescription": "중복·흐린 사진을 스와이프로 지워 용량을 확보하는 갤러리. 사진 숨기기, AI 편집, 원본 백업까지.",
         "video": "https://www.youtube.com/watch?v=2f3yKhIxa7A"
       },
-      "releaseNotes": "이제 편집 화면에서 바로 AI 결과를 부적절한 콘텐츠로 신고할 수 있습니다."
+      "releaseNotes": "다운로드 용량이 줄었습니다. 얼굴·장면 모델은 설치 후에 받습니다. 사진이 많은 라이브러리를 분석할 때 앱이 종료되던 문제를 고쳤습니다."
     },
     "es": {
       "playLanguages": [
@@ -113,7 +113,7 @@
         "shortDescription": "Galería: borra fotos duplicadas, oculta fotos privadas y guarda originales",
         "video": "https://www.youtube.com/watch?v=LGklshzyNtE"
       },
-      "releaseNotes": "Ahora puedes denunciar un resultado de IA como inapropiado directamente desde el editor."
+      "releaseNotes": "Descarga más pequeña: los modelos de caras y escenas llegan después de instalar. Corregido un cierre al analizar bibliotecas de fotos grandes."
     },
     "fr": {
       "playLanguages": [
@@ -130,7 +130,7 @@
         "shortDescription": "Galerie : supprimez les photos en double et floues, masquez et sauvegardez",
         "video": "https://www.youtube.com/watch?v=TVcxBFwhTAE"
       },
-      "releaseNotes": "Vous pouvez désormais signaler un résultat IA comme inapproprié, directement depuis l’éditeur."
+      "releaseNotes": "Téléchargement plus léger : les modèles de visages et de scènes arrivent après l’installation. Correction d’un plantage lors de l’analyse d’une grande photothèque."
     },
     "de": {
       "playLanguages": [
@@ -147,7 +147,7 @@
         "shortDescription": "Galerie: doppelte & unscharfe Fotos löschen, Fotos verstecken, Originale sichern",
         "video": "https://www.youtube.com/watch?v=KCHrsn4lpZU"
       },
-      "releaseNotes": "Du kannst ein KI-Ergebnis jetzt direkt im Editor als unangemessen melden."
+      "releaseNotes": "Kleinerer Download: Die Gesichts- und Szenenmodelle kommen jetzt nach der Installation. Behebt einen Absturz beim Analysieren großer Fotomediatheken."
     },
     "pt": {
       "playLanguages": [
@@ -165,7 +165,7 @@
         "shortDescription": "Galeria: apague fotos duplicadas e borradas, oculte fotos e faça backup",
         "video": "https://www.youtube.com/watch?v=ijiNDdOsoWw"
       },
-      "releaseNotes": "Agora você pode denunciar um resultado da IA como impróprio direto no editor."
+      "releaseNotes": "Download menor: os modelos de rostos e cenas chegam depois da instalação. Corrigido um travamento ao analisar bibliotecas de fotos grandes."
     },
     "it": {
       "playLanguages": [
@@ -182,7 +182,7 @@
         "shortDescription": "Galleria: elimina foto doppie e sfocate, nascondi foto private, salva originali",
         "video": "https://www.youtube.com/watch?v=CQEaToPRbMs"
       },
-      "releaseNotes": "Ora puoi segnalare un risultato IA come inappropriato direttamente dall’editor."
+      "releaseNotes": "Download più leggero: i modelli di volti e scene arrivano dopo l’installazione. Risolto un arresto anomalo durante l’analisi di librerie di foto grandi."
     },
     "ru": {
       "playLanguages": [
@@ -199,7 +199,7 @@
         "shortDescription": "Галерея: удаляйте дубликаты и размытые фото, скрывайте личные, храните оригиналы",
         "video": "https://www.youtube.com/watch?v=z2ma1q6EB_A"
       },
-      "releaseNotes": "Теперь пожаловаться на неприемлемый результат ИИ можно прямо из редактора."
+      "releaseNotes": "Загрузка стала меньше: модели лиц и сцен приходят после установки. Исправлен сбой при анализе большой медиатеки."
     },
     "id": {
       "playLanguages": [
@@ -216,7 +216,7 @@
         "shortDescription": "Galeri: hapus foto duplikat & buram, sembunyikan foto pribadi, cadangkan asli",
         "video": "https://www.youtube.com/watch?v=WwSB8TKOIXw"
       },
-      "releaseNotes": "Kini kamu bisa melaporkan hasil AI yang tidak pantas langsung dari editor."
+      "releaseNotes": "Unduhan lebih kecil: model wajah dan pemandangan kini diunduh setelah instalasi. Memperbaiki aplikasi berhenti saat menganalisis galeri foto yang besar."
     },
     "hi": {
       "playLanguages": [
@@ -233,7 +233,7 @@
         "shortDescription": "गैलरी: डुप्लिकेट और धुंधली फ़ोटो हटाएँ, निजी फ़ोटो छिपाएँ, बैकअप लें",
         "video": "https://www.youtube.com/watch?v=tCFsH79NXjY"
       },
-      "releaseNotes": "अब आप एडिटर से ही किसी AI नतीजे की अनुचित होने पर रिपोर्ट कर सकते हैं।"
+      "releaseNotes": "डाउनलोड अब छोटा है: चेहरे और दृश्य के मॉडल इंस्टॉल के बाद आते हैं। बड़ी फ़ोटो लाइब्रेरी का विश्लेषण करते समय ऐप बंद होने की समस्या ठीक की गई।"
     },
     "tr": {
       "playLanguages": [
@@ -250,7 +250,7 @@
         "shortDescription": "Galeri: kopya ve bulanık fotoğrafları sil, özel fotoğrafları gizle, yedekle",
         "video": "https://www.youtube.com/watch?v=j7xPSAedIJA"
       },
-      "releaseNotes": "Artık bir yapay zekâ sonucunu doğrudan düzenleyiciden uygunsuz olarak bildirebilirsiniz."
+      "releaseNotes": "Daha küçük indirme: yüz ve sahne modelleri artık kurulumdan sonra geliyor. Büyük bir fotoğraf arşivi analiz edilirken yaşanan çökme düzeltildi."
     },
     "vi": {
       "playLanguages": [
@@ -267,7 +267,7 @@
         "shortDescription": "Thư viện ảnh: xóa ảnh trùng và ảnh mờ, ẩn ảnh riêng tư, sao lưu bản gốc",
         "video": "https://www.youtube.com/watch?v=e_1i_qW4gek"
       },
-      "releaseNotes": "Giờ đây bạn có thể báo cáo kết quả AI không phù hợp ngay trong trình chỉnh sửa."
+      "releaseNotes": "Dung lượng tải xuống nhỏ hơn: mô hình khuôn mặt và cảnh được tải sau khi cài đặt. Đã sửa lỗi ứng dụng bị thoát khi phân tích thư viện ảnh lớn."
     },
     "th": {
       "playLanguages": [
@@ -284,7 +284,7 @@
         "shortDescription": "แกลเลอรี่ที่ลบรูปซ้ำและรูปเบลอให้เครื่องว่างขึ้น ซ่อนรูปส่วนตัว และสำรองต้นฉบับ",
         "video": "https://www.youtube.com/watch?v=_SWNvjrWAFM"
       },
-      "releaseNotes": "ตอนนี้คุณรายงานผลลัพธ์ AI ที่ไม่เหมาะสมได้จากหน้าแก้ไขโดยตรง"
+      "releaseNotes": "ดาวน์โหลดเล็กลง: โมเดลใบหน้าและฉากจะมาหลังติดตั้ง แก้ปัญหาแอปปิดตัวขณะวิเคราะห์คลังรูปภาพขนาดใหญ่"
     },
     "pl": {
       "playLanguages": [
@@ -301,7 +301,7 @@
         "shortDescription": "Galeria: usuwaj duplikaty i rozmyte zdjęcia, ukrywaj prywatne, rób kopie",
         "video": "https://www.youtube.com/watch?v=5ThuU2mYv4o"
       },
-      "releaseNotes": "Możesz teraz zgłosić wynik AI jako nieodpowiedni bezpośrednio z edytora."
+      "releaseNotes": "Mniejsze pobieranie: modele twarzy i scen docierają po instalacji. Naprawiono awarię podczas analizy dużej biblioteki zdjęć."
     },
     "ar": {
       "playLanguages": [
@@ -318,7 +318,7 @@
         "shortDescription": "معرض صور يحذف الصور المكررة والمشوشة، ويخفي صورك الخاصة، وينسخ الأصل احتياطيًا",
         "video": "https://www.youtube.com/watch?v=w2Bv5ecaTQA"
       },
-      "releaseNotes": "يمكنك الآن الإبلاغ عن نتيجة الذكاء الاصطناعي غير اللائقة مباشرةً من المحرر."
+      "releaseNotes": "تنزيل أصغر: تصل نماذج الوجوه والمشاهد الآن بعد التثبيت. إصلاح توقف التطبيق أثناء تحليل مكتبة صور كبيرة."
     },
     "nl": {
       "playLanguages": [
@@ -335,7 +335,7 @@
         "fullDescription": "Kura is een fotogalerij en foto-opruimer in één app. Vind en wis dubbele, vergelijkbare en wazige foto’s om ruimte vrij te maken, bewerk portretten met AI, verberg privéfoto’s, maak een back-up van originelen in de cloud en stap over van Google Foto’s.\n\n★ EEN COMPLETE FOTOBIBLIOTHEEK\n• Foto’s op datum, met herinneringen uit eerdere jaren\n• Zoek op plaats, op wat er op een foto staat of op tekst in een foto\n• Personen: gezichten worden op je apparaat gegroepeerd\n• Plaatsen: je foto’s op een kaart\n• Albums, favorieten en mappen\n• JPEG’s draaien zonder kwaliteitsverlies, diavoorstelling, afdrukken, bewegingsfoto’s en panorama’s\n\n★ FOTO’S OPRUIMEN: DUBBELE, VERGELIJKBARE EN WAZIGE FOTO’S\n• Exacte duplicaten worden gevonden en gegroepeerd\n• Vergelijkbare foto’s en reeksen naast elkaar, met de beste foto gemarkeerd\n• Onscherpe foto’s automatisch gevonden\n• Grote bestanden: foto’s en video’s van meer dan 50 MB\n• Oude schermafbeeldingen, bewegingsfoto’s en herinneringen van deze dag\n• Veeg naar rechts om te bewaren, naar links om weg te gooien. Maak elke stap ongedaan.\n• Kies per maand of map en zie hoeveel ruimte je kunt vrijmaken\n\n★ BEWERK PORTRETTEN EN FOTO’S\n• Portretten bewerken: retoucheren, vorm, make-up, haar en achtergrond, optioneel met AI\n• 30 filters, aanpassingen, bijsnijden en penseel. Je bewaart altijd een kopie, dus het origineel blijft zoals het was\n• Filters die eten lekker laten ogen en lichaamstools voor je hele figuur.\n• AI-bewerking zoals kapsel en uitdrukking hoort bij een cloudabonnement\n\n★ OVERSTAPPEN VAN GOOGLE FOTO’S\n• Haal je albums, favorieten en de foto’s op die Kura nog niet heeft.\n• Voor overzetten heb je een abonnement nodig, want alles gaat naar je Kura-cloud.\n\n★ CLOUDBACK-UP WANNEER JIJ WILT (optioneel)\n• Maak back-ups van foto’s en video’s in originele kwaliteit, zonder hercompressie\n• Verwijder kopieën met een back-up van je telefoon om ruimte vrij te maken. Ze blijven vanuit de cloud zichtbaar.\n• Deel foto’s via een link met vervaldatum en optioneel wachtwoord\n• Abonnementen: 100 GB (US$0.99), 500 GB (US$4.99) of 1 TB (US$9.99), maandelijks betaald via Google Play. Altijd opzegbaar.\n\n★ Verberg je privéfoto’s\n• Verplaats foto’s en video’s naar Privé om ze te verbergen in je galerij en andere apps.\n• Open dit met de schermvergrendeling van je telefoon.\n\n★ PRIVACY ALS UITGANGSPUNT\n• Duplicaten, onscherpte, gezichten, objecten en tekst worden op je telefoon herkend. Er worden geen foto’s geüpload om ze te ordenen.\n• Android vraagt om bevestiging voordat galerijbestanden worden verwijderd. Foto’s blijven in de prullenbak totdat je deze leegt.\n• Appvergrendeling en delen zonder locatie: GPS-tags worden uit gedeelde fotokopieën verwijderd\n• Geen advertenties\n\nBekijken, sorteren en verwijderen zijn gratis. Log in met je Google-account om te beginnen.\n\nPrivacybeleid: https://ramune441.github.io/kura/privacy-policy.html",
         "video": "https://www.youtube.com/watch?v=uEzHEyViPVc"
       },
-      "releaseNotes": "Je kunt een AI-resultaat nu direct vanuit de editor als ongepast melden."
+      "releaseNotes": "Kleinere download: de modellen voor gezichten en scènes komen nu na de installatie. Een crash bij het analyseren van een grote fotobibliotheek is verholpen."
     },
     "bn": {
       "playLanguages": [
@@ -352,7 +352,7 @@
         "fullDescription": "Kura একটি অ্যাপেই ছবির গ্যালারি ও ফটো ক্লিনার। ডুপ্লিকেট, একই রকম ও ঝাপসা ছবি খুঁজে মুছে ফোনের জায়গা খালি করুন, AI দিয়ে পোর্ট্রেট এডিট করুন, ব্যক্তিগত ছবি লুকান, আসল মানে ক্লাউডে ব্যাকআপ নিন এবং Google Photos থেকে সরিয়ে আনুন।\n\n★ সম্পূর্ণ ছবির লাইব্রেরি\n• তারিখ অনুযায়ী ছবি এবং আগের বছরের স্মৃতি\n• স্থান, ছবির বিষয়বস্তু বা ছবির ভিতরের লেখা দিয়ে খুঁজুন\n• মানুষ: মুখগুলি ডিভাইসেই দলবদ্ধ হয়\n• স্থান: মানচিত্রে আপনার ছবি\n• অ্যালবাম, পছন্দের তালিকা ও ফোল্ডার\n• মান না কমিয়ে JPEG ঘোরানো, স্লাইডশো, প্রিন্ট, মোশন ফটো ও প্যানোরামা\n\n★ ফটো ক্লিনার: ডুপ্লিকেট, একই রকম ও ঝাপসা ছবি\n• হুবহু এক ছবিগুলি খুঁজে দলবদ্ধ করা হয়\n• একই রকম ও একটানা তোলা ছবি পাশাপাশি দেখুন, সেরা ছবিতে চিহ্ন থাকে\n• ঝাপসা ছবি স্বয়ংক্রিয়ভাবে খুঁজে পান\n• বড় ফাইল: 50 MB-এর বেশি ছবি ও ভিডিও\n• পুরোনো স্ক্রিনশট, মোশন ফটো ও এই দিনের স্মৃতি\n• রাখতে ডানে, ফেলতে বাঁয়ে সোয়াইপ করুন। প্রতিটি ধাপ পূর্বাবস্থায় ফেরানো যায়।\n• মাস বা ফোল্ডার অনুযায়ী বেছে দেখুন কত জায়গা খালি করতে পারবেন\n\n★ পোর্ট্রেট ও ছবি এডিট করুন\n• পোর্ট্রেট এডিট: রিটাচ, গড়ন, মেকআপ, চুল ও ব্যাকগ্রাউন্ড, চাইলে AI এডিটও\n• ৩০টি ফিল্টার, সমন্বয়, ক্রপ ও ব্রাশ। সবসময় কপি সেভ হয়, আসল ছবি বদলায় না\n• খাবারকে লোভনীয় দেখানোর ফিল্টার আর পুরো শরীরের জন্য বডি টুল।\n• চুলের স্টাইল ও এক্সপ্রেশনের মতো AI এডিট ক্লাউড প্ল্যানে পাওয়া যায়\n\n★ Google Photos থেকে সরান\n• আপনার অ্যালবাম, পছন্দের ছবি এবং Kura-তে এখনও নেই এমন ছবি নিয়ে আসুন।\n• সরাতে প্ল্যান লাগবে, কারণ সবকিছু আপনার Kura ক্লাউডে যায়।\n\n★ আপনার ইচ্ছেমতো ক্লাউড ব্যাকআপ (ঐচ্ছিক)\n• আসল মান বজায় রেখে ছবি ও ভিডিওর ব্যাকআপ, আবার কমপ্রেস করা হয় না\n• জায়গা খালি করতে ব্যাকআপ হওয়া কপি ফোন থেকে সরান। ক্লাউড থেকে দেখা যাবে।\n• মেয়াদ ও ঐচ্ছিক পাসওয়ার্ডসহ লিঙ্ক দিয়ে ছবি শেয়ার করুন\n• প্ল্যান: 100 GB (US$0.99), 500 GB (US$4.99) বা 1 TB (US$9.99)। Google Play-এর মাধ্যমে মাসিক পেমেন্ট। যেকোনো সময় বাতিল করা যায়।\n\n★ আপনার ব্যক্তিগত ছবি লুকান\n• গ্যালারি ও অন্য অ্যাপ থেকে লুকাতে ছবি ও ভিডিও ব্যক্তিগত অংশে সরান।\n• ফোনের স্ক্রিন লক দিয়ে খুলুন।\n\n★ গোপনীয়তার কথা ভেবে তৈরি\n• একই ছবি, ঝাপসা ছবি, মুখ, বস্তু ও লেখা ফোনেই শনাক্ত হয়। সাজানোর জন্য কোনো ছবি আপলোড করা হয় না।\n• গ্যালারির ফাইল মোছার আগে Android নিশ্চিতকরণ চায়। ট্র্যাশ খালি না করা পর্যন্ত ফেলা ছবি সেখানে থাকে।\n• অ্যাপ লক ও অবস্থানের তথ্য ছাড়া শেয়ার: শেয়ার করা ছবির কপি থেকে GPS ট্যাগ সরায়\n• কোনো বিজ্ঞাপন নেই\n\nদেখা, সাজানো ও মোছা বিনামূল্যে। শুরু করতে Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।\n\nগোপনীয়তা নীতি: https://ramune441.github.io/kura/privacy-policy.html",
         "video": "https://www.youtube.com/watch?v=qluQUVXmmkg"
       },
-      "releaseNotes": "এখন এডিটর থেকেই কোনো অনুপযুক্ত AI ফলাফল রিপোর্ট করতে পারবেন।"
+      "releaseNotes": "ডাউনলোড এখন ছোট: মুখ ও দৃশ্যের মডেল ইনস্টলের পরে আসে। বড় ছবির লাইব্রেরি বিশ্লেষণের সময় অ্যাপ বন্ধ হয়ে যাওয়ার সমস্যা ঠিক করা হয়েছে।"
     }
   }
 }
