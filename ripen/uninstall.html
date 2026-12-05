@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<!-- 生成物: 文言と構造は生成スクリプトで作った。reasons の value は contact-api の許可リスト（英語の正規値）。 -->
+<html lang="ja" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ripen をやめる理由を教えてください</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      /* Ripen: contact.html と同じ新緑グリーン */
+      --accent: #16A34A; --accent-dark: #0C7A35;
+      --pale: #F0FDF4; --pale-border: #BBF7D0;
+      --text: #1e293b; --text-sub: #475569; --text-light: #94a3b8;
+      --bg: #f8fafc; --border: #e2e8f0;
+      --red-50: #fef2f2; --red-200: #fecaca;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans Devanagari', 'Noto Sans Arabic', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; -webkit-font-smoothing: antialiased; }
+    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(255,255,255,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 20px; height: 60px; display: flex; align-items: center; justify-content: center; }
+    .nav-inner { max-width: 960px; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; color: var(--text); }
+    .nav-brand img { width: 30px; height: 30px; border-radius: 8px; }
+    #lang-select { font-family: inherit; font-size: 13px; color: var(--text-sub); background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+    .container { max-width: 640px; margin: 0 auto; padding: 84px 18px 64px; }
+    .page-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; line-height: 1.4; }
+    .page-desc { font-size: 15px; color: var(--text-sub); margin-bottom: 28px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 28px 22px; box-shadow: 0 4px 24px rgba(0,0,0,0.04); }
+    .field { margin-bottom: 26px; }
+    .field-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+    .tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px; line-height: 1.6; }
+    .tag-req { background: var(--pale); color: var(--accent-dark); border: 1px solid var(--pale-border); }
+    .tag-opt { background: #f1f5f9; color: var(--text-light); border: 1px solid var(--border); }
+    .check { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
+    .check input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--accent); flex-shrink: 0; }
+    .check:has(input:checked) { border-color: var(--accent); background: var(--pale); }
+    input[type="text"], textarea { width: 100%; font-family: inherit; font-size: 15px; color: var(--text); background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; line-height: 1.6; }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(22,163,74,0.15); }
+    textarea { min-height: 120px; resize: vertical; }
+    #reason-other-text { margin-top: 8px; }
+    #reason-other-text[hidden] { display: none; }
+    .hp { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; }
+    .submit-btn { width: 100%; background: var(--accent); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; padding: 15px 32px; border-radius: 10px; border: none; cursor: pointer; }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .privacy-note { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 14px; }
+    .alert { display: none; border-radius: 10px; padding: 14px 16px; font-size: 14px; margin-bottom: 20px; background: var(--red-50); border: 1px solid var(--red-200); color: #b91c1c; }
+    .alert.show { display: block; }
+    .success { display: none; text-align: center; padding: 20px 0; }
+    .success.show { display: block; }
+    .success-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .success-desc { font-size: 14px; color: var(--text-sub); }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <span class="nav-brand"><img src="icons/icon512.png" alt="" width="30" height="30" onerror="this.remove()">Ripen</span>
+      <select id="lang-select" aria-label="Language"></select>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title" data-i18n="un_title">Ripen をやめる理由を教えてください</h1>
+    <p class="page-desc" data-i18n="un_desc">Ripen を使っていただき、ありがとうございました。今後の改善のため、使うのをやめた理由をお聞かせください（1分で終わります）。</p>
+
+    <div class="card">
+      <div class="success" id="success">
+        <h2 class="success-title" data-i18n="un_success_title">ご協力ありがとうございました</h2>
+        <p class="success-desc" data-i18n="un_success_desc">回答を送信しました。いただいたご意見はすべて読み、改善に役立てます。</p>
+      </div>
+
+      <form id="survey-form" novalidate>
+        <div class="alert" id="error-box" role="alert" aria-live="polite"></div>
+        <input type="hidden" name="kind" value="uninstall">
+        <input type="hidden" name="product" value="Ripen">
+        <input type="hidden" name="language" value="ja" id="f-language">
+        <input type="hidden" name="diagnostics" id="f-diagnostics">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+
+        <div class="field">
+          <div class="field-label">
+            <span data-i18n="un_reasons_label">やめた理由（複数選択可）</span>
+            <span class="tag tag-req" data-i18n="un_required">必須</span>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="reasons" value="Didn't know how to use it">
+            <span data-i18n="un_r1">設定や使い方がわからなかった</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="reasons" value="It didn't work properly / had bugs">
+            <span data-i18n="un_r2">ブロックがうまく効かなかった・不具合があった</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="reasons" value="Not what I expected">
+            <span data-i18n="un_r3">期待していたものと違った（厳しすぎる・ゆるすぎる など）</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="reasons" value="No longer needed">
+            <span data-i18n="un_r4">もう必要なくなった</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="reasons" value="Performance issues">
+            <span data-i18n="un_r5">電池の減りが気になった・動作が重かった</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="reasons" value="Switched to another tool">
+            <span data-i18n="un_r6">他のアプリに乗り換えた</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="reasons" value="Other" id="reason-other">
+            <span data-i18n="un_r7">その他（権限が不安だった など）</span>
+          </label>
+          <input type="text" id="reason-other-text" name="reasonOther" maxlength="100" data-i18n-ph="un_other_ph" placeholder="具体的にご記入ください" hidden>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f-details">
+            <span data-i18n="un_details">詳細・ご意見</span>
+            <span class="tag tag-opt" data-i18n="un_optional">任意</span>
+          </label>
+          <textarea id="f-details" name="content" maxlength="5000" data-i18n-ph="un_details_ph" placeholder="うまくいかなかった場面や、あったら続けられた機能などを教えてください。"></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn"><span id="submit-label" data-i18n="un_submit">送信する</span></button>
+        <p class="privacy-note" data-i18n="un_privacy_note">いただいた回答は、Ripen の改善にのみ使用します。</p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ENDPOINT = 'https://contact-api.warload57.workers.dev/';
+      var LANG_NAMES = {"ja": "日本語", "en": "English", "es": "Español", "zh": "简体中文", "hi": "हिन्दी", "ar": "العربية", "pt": "Português (Brasil)", "ru": "Русский", "de": "Deutsch", "fr": "Français", "ko": "한국어", "it": "Italiano"};
+      var MESSAGES = {
+ "ja": {
+  "un_title": "Ripen をやめる理由を教えてください",
+  "un_desc": "Ripen を使っていただき、ありがとうございました。今後の改善のため、使うのをやめた理由をお聞かせください（1分で終わります）。",
+  "un_required": "必須",
+  "un_optional": "任意",
+  "un_reasons_label": "やめた理由（複数選択可）",
+  "un_r1": "設定や使い方がわからなかった",
+  "un_r2": "ブロックがうまく効かなかった・不具合があった",
+  "un_r3": "期待していたものと違った（厳しすぎる・ゆるすぎる など）",
+  "un_r4": "もう必要なくなった",
+  "un_r5": "電池の減りが気になった・動作が重かった",
+  "un_r6": "他のアプリに乗り換えた",
+  "un_r7": "その他（権限が不安だった など）",
+  "un_other_ph": "具体的にご記入ください",
+  "un_details": "詳細・ご意見",
+  "un_details_ph": "うまくいかなかった場面や、あったら続けられた機能などを教えてください。",
+  "un_submit": "送信する",
+  "un_sending": "送信中…",
+  "un_success_title": "ご協力ありがとうございました",
+  "un_success_desc": "回答を送信しました。いただいたご意見はすべて読み、改善に役立てます。",
+  "un_error": "送信に失敗しました。時間をおいて、もう一度お試しください。",
+  "un_reasons_required": "理由を1つ以上選択してください。",
+  "un_privacy_note": "いただいた回答は、Ripen の改善にのみ使用します。"
+ },
+ "en": {
+  "un_title": "Why did you stop using Ripen?",
+  "un_desc": "Thank you for trying Ripen. Please tell us why you stopped — it takes one minute and helps us improve.",
+  "un_required": "Required",
+  "un_optional": "Optional",
+  "un_reasons_label": "Why did you stop? (select all that apply)",
+  "un_r1": "Didn't know how to set it up or use it",
+  "un_r2": "Blocking didn't work properly / had bugs",
+  "un_r3": "Not what I expected (too strict, too loose, etc.)",
+  "un_r4": "No longer needed",
+  "un_r5": "Battery drain or the app felt slow",
+  "un_r6": "Switched to another app",
+  "un_r7": "Other (worried about permissions, etc.)",
+  "un_other_ph": "Please specify",
+  "un_details": "Details or feedback",
+  "un_details_ph": "What didn't work for you, or what would have made you keep using it?",
+  "un_submit": "Send",
+  "un_sending": "Sending...",
+  "un_success_title": "Thank you for your feedback",
+  "un_success_desc": "Your response has been sent. We read every submission and use it to improve Ripen.",
+  "un_error": "Sending failed. Please wait a moment and try again.",
+  "un_reasons_required": "Please select at least one reason.",
+  "un_privacy_note": "Your response is used only to improve Ripen."
+ },
+ "es": {
+  "un_title": "¿Por qué dejaste de usar Ripen?",
+  "un_desc": "Gracias por probar Ripen. Cuéntanos por qué lo dejaste: solo toma un minuto y nos ayuda a mejorar.",
+  "un_required": "Obligatorio",
+  "un_optional": "Opcional",
+  "un_reasons_label": "¿Por qué lo dejaste? (marca todas las que correspondan)",
+  "un_r1": "No sabía cómo configurarlo o usarlo",
+  "un_r2": "El bloqueo no funcionaba bien / tenía errores",
+  "un_r3": "No era lo que esperaba (demasiado estricto, demasiado flexible, etc.)",
+  "un_r4": "Ya no lo necesito",
+  "un_r5": "Consumía batería o iba lento",
+  "un_r6": "Me pasé a otra app",
+  "un_r7": "Otro (me preocupaban los permisos, etc.)",
+  "un_other_ph": "Indícanos el motivo",
+  "un_details": "Detalles o comentarios",
+  "un_details_ph": "¿Qué no te funcionó o qué te habría hecho seguir usándolo?",
+  "un_submit": "Enviar",
+  "un_sending": "Enviando...",
+  "un_success_title": "Gracias por tus comentarios",
+  "un_success_desc": "Tu respuesta se ha enviado. Leemos todas las respuestas y las usamos para mejorar Ripen.",
+  "un_error": "No se pudo enviar. Espera un momento e inténtalo de nuevo.",
+  "un_reasons_required": "Selecciona al menos un motivo.",
+  "un_privacy_note": "Tu respuesta se usa únicamente para mejorar Ripen."
+ },
+ "zh": {
+  "un_title": "您为什么停止使用 Ripen？",
+  "un_desc": "感谢您使用 Ripen。请告诉我们停止使用的原因，只需一分钟，这将帮助我们改进。",
+  "un_required": "必填",
+  "un_optional": "选填",
+  "un_reasons_label": "停止使用的原因（可多选）",
+  "un_r1": "不知道如何设置或使用",
+  "un_r2": "屏蔽无法正常生效/出现错误",
+  "un_r3": "和预想的不一样（太严格、太宽松等）",
+  "un_r4": "已经不需要了",
+  "un_r5": "耗电或运行缓慢",
+  "un_r6": "改用了其他应用",
+  "un_r7": "其他（担心权限等）",
+  "un_other_ph": "请具体说明",
+  "un_details": "详细情况或反馈",
+  "un_details_ph": "哪些地方不好用？有什么功能能让您继续使用？",
+  "un_submit": "发送",
+  "un_sending": "发送中…",
+  "un_success_title": "感谢您的反馈",
+  "un_success_desc": "您的回答已发送。我们会认真阅读每一份反馈，并用于改进 Ripen。",
+  "un_error": "发送失败。请稍后再试。",
+  "un_reasons_required": "请至少选择一个原因。",
+  "un_privacy_note": "您的回答仅用于改进 Ripen。"
+ },
+ "hi": {
+  "un_title": "आपने Ripen का इस्तेमाल क्यों बंद किया?",
+  "un_desc": "Ripen आज़माने के लिए धन्यवाद। कृपया बताएं कि आपने इसे क्यों छोड़ा — इसमें एक मिनट लगेगा और इससे हमें सुधार में मदद मिलेगी।",
+  "un_required": "ज़रूरी",
+  "un_optional": "वैकल्पिक",
+  "un_reasons_label": "आपने क्यों छोड़ा? (जो लागू हों, सभी चुनें)",
+  "un_r1": "सेट अप करना या इस्तेमाल करना समझ नहीं आया",
+  "un_r2": "ब्लॉकिंग ठीक से काम नहीं कर रही थी / बग थे",
+  "un_r3": "जैसी उम्मीद थी वैसा नहीं था (बहुत सख़्त, बहुत ढीला आदि)",
+  "un_r4": "अब ज़रूरत नहीं है",
+  "un_r5": "बैटरी ज़्यादा खर्च हुई या ऐप धीमा लगा",
+  "un_r6": "किसी दूसरे ऐप पर चला गया",
+  "un_r7": "अन्य (अनुमतियों को लेकर चिंता आदि)",
+  "un_other_ph": "कृपया बताएं",
+  "un_details": "विवरण या सुझाव",
+  "un_details_ph": "क्या काम नहीं आया, या किस चीज़ से आप इसे इस्तेमाल करते रहते?",
+  "un_submit": "भेजें",
+  "un_sending": "भेजा जा रहा है...",
+  "un_success_title": "आपकी राय के लिए धन्यवाद",
+  "un_success_desc": "आपका जवाब भेज दिया गया है। हम हर जवाब पढ़ते हैं और Ripen को बेहतर बनाने में उसका इस्तेमाल करते हैं।",
+  "un_error": "भेजा नहीं जा सका। कृपया थोड़ी देर बाद फिर से कोशिश करें।",
+  "un_reasons_required": "कृपया कम से कम एक कारण चुनें।",
+  "un_privacy_note": "आपका जवाब सिर्फ़ Ripen को बेहतर बनाने के लिए इस्तेमाल होता है।"
+ },
+ "ar": {
+  "un_title": "لماذا توقفت عن استخدام Ripen؟",
+  "un_desc": "شكرًا لتجربتك Ripen. أخبرنا لماذا توقفت — يستغرق ذلك دقيقة واحدة ويساعدنا على التحسين.",
+  "un_required": "مطلوب",
+  "un_optional": "اختياري",
+  "un_reasons_label": "لماذا توقفت؟ (اختر كل ما ينطبق)",
+  "un_r1": "لم أعرف كيفية إعداده أو استخدامه",
+  "un_r2": "الحظر لم يعمل بشكل صحيح / كانت هناك أخطاء",
+  "un_r3": "لم يكن كما توقعت (صارم جدًا، متساهل جدًا، إلخ)",
+  "un_r4": "لم أعد بحاجة إليه",
+  "un_r5": "استهلاك البطارية أو بطء التطبيق",
+  "un_r6": "انتقلت إلى تطبيق آخر",
+  "un_r7": "أخرى (القلق بشأن الأذونات، إلخ)",
+  "un_other_ph": "يرجى التوضيح",
+  "un_details": "تفاصيل أو ملاحظات",
+  "un_details_ph": "ما الذي لم ينجح معك، أو ما الذي كان سيجعلك تستمر في استخدامه؟",
+  "un_submit": "إرسال",
+  "un_sending": "جارٍ الإرسال...",
+  "un_success_title": "شكرًا على ملاحظاتك",
+  "un_success_desc": "تم إرسال ردك. نقرأ كل رد ونستخدمه لتحسين Ripen.",
+  "un_error": "تعذّر الإرسال. يرجى الانتظار قليلًا والمحاولة مرة أخرى.",
+  "un_reasons_required": "يرجى اختيار سبب واحد على الأقل.",
+  "un_privacy_note": "يُستخدم ردك فقط لتحسين Ripen."
+ },
+ "pt": {
+  "un_title": "Por que você parou de usar o Ripen?",
+  "un_desc": "Obrigado por experimentar o Ripen. Conte-nos por que você parou — leva um minuto e nos ajuda a melhorar.",
+  "un_required": "Obrigatório",
+  "un_optional": "Opcional",
+  "un_reasons_label": "Por que você parou? (marque todas as opções aplicáveis)",
+  "un_r1": "Não sabia como configurar ou usar",
+  "un_r2": "O bloqueio não funcionava direito / tinha bugs",
+  "un_r3": "Não era o que eu esperava (rígido demais, flexível demais etc.)",
+  "un_r4": "Não preciso mais",
+  "un_r5": "Gastava bateria ou o app ficava lento",
+  "un_r6": "Mudei para outro app",
+  "un_r7": "Outro (preocupação com permissões etc.)",
+  "un_other_ph": "Especifique, por favor",
+  "un_details": "Detalhes ou comentários",
+  "un_details_ph": "O que não funcionou para você, ou o que faria você continuar usando?",
+  "un_submit": "Enviar",
+  "un_sending": "Enviando...",
+  "un_success_title": "Obrigado pelo seu feedback",
+  "un_success_desc": "Sua resposta foi enviada. Lemos todas as respostas e as usamos para melhorar o Ripen.",
+  "un_error": "Não foi possível enviar. Aguarde um momento e tente novamente.",
+  "un_reasons_required": "Selecione pelo menos um motivo.",
+  "un_privacy_note": "Sua resposta é usada apenas para melhorar o Ripen."
+ },
+ "ru": {
+  "un_title": "Почему вы перестали пользоваться Ripen?",
+  "un_desc": "Спасибо, что попробовали Ripen. Расскажите, почему вы перестали им пользоваться, — это займёт минуту и поможет нам стать лучше.",
+  "un_required": "Обязательно",
+  "un_optional": "Необязательно",
+  "un_reasons_label": "Почему вы перестали? (можно выбрать несколько)",
+  "un_r1": "Не понял(а), как настроить или пользоваться",
+  "un_r2": "Блокировка работала неправильно / были ошибки",
+  "un_r3": "Не то, что я ожидал(а) (слишком строго, слишком мягко и т. п.)",
+  "un_r4": "Больше не нужно",
+  "un_r5": "Расход батареи или медленная работа",
+  "un_r6": "Перешёл(ла) на другое приложение",
+  "un_r7": "Другое (беспокоили разрешения и т. п.)",
+  "un_other_ph": "Пожалуйста, уточните",
+  "un_details": "Подробности или отзыв",
+  "un_details_ph": "Что не сработало или что помогло бы вам продолжить пользоваться?",
+  "un_submit": "Отправить",
+  "un_sending": "Отправка...",
+  "un_success_title": "Спасибо за отзыв",
+  "un_success_desc": "Ваш ответ отправлен. Мы читаем каждый ответ и используем его, чтобы улучшать Ripen.",
+  "un_error": "Не удалось отправить. Подождите немного и попробуйте снова.",
+  "un_reasons_required": "Выберите хотя бы одну причину.",
+  "un_privacy_note": "Ваш ответ используется только для улучшения Ripen."
+ },
+ "de": {
+  "un_title": "Warum nutzt du Ripen nicht mehr?",
+  "un_desc": "Danke, dass du Ripen ausprobiert hast. Sag uns bitte, warum du aufgehört hast – es dauert eine Minute und hilft uns, besser zu werden.",
+  "un_required": "Pflichtfeld",
+  "un_optional": "Optional",
+  "un_reasons_label": "Warum hast du aufgehört? (Mehrfachauswahl möglich)",
+  "un_r1": "Ich wusste nicht, wie man es einrichtet oder benutzt",
+  "un_r2": "Die Sperre hat nicht richtig funktioniert / es gab Fehler",
+  "un_r3": "Nicht das, was ich erwartet hatte (zu streng, zu locker usw.)",
+  "un_r4": "Brauche ich nicht mehr",
+  "un_r5": "Akkuverbrauch oder die App war langsam",
+  "un_r6": "Zu einer anderen App gewechselt",
+  "un_r7": "Sonstiges (Bedenken wegen Berechtigungen usw.)",
+  "un_other_ph": "Bitte angeben",
+  "un_details": "Details oder Feedback",
+  "un_details_ph": "Was hat für dich nicht funktioniert, oder was hätte dich zum Weitermachen gebracht?",
+  "un_submit": "Senden",
+  "un_sending": "Wird gesendet...",
+  "un_success_title": "Danke für dein Feedback",
+  "un_success_desc": "Deine Antwort wurde gesendet. Wir lesen jede Rückmeldung und nutzen sie, um Ripen zu verbessern.",
+  "un_error": "Senden fehlgeschlagen. Bitte warte kurz und versuche es erneut.",
+  "un_reasons_required": "Bitte wähle mindestens einen Grund aus.",
+  "un_privacy_note": "Deine Antwort wird nur zur Verbesserung von Ripen verwendet."
+ },
+ "fr": {
+  "un_title": "Pourquoi avez-vous arrêté Ripen ?",
+  "un_desc": "Merci d'avoir essayé Ripen. Dites-nous pourquoi vous avez arrêté : cela prend une minute et nous aide à nous améliorer.",
+  "un_required": "Obligatoire",
+  "un_optional": "Facultatif",
+  "un_reasons_label": "Pourquoi avez-vous arrêté ? (plusieurs réponses possibles)",
+  "un_r1": "Je ne savais pas comment le configurer ou l'utiliser",
+  "un_r2": "Le blocage ne fonctionnait pas bien / il y avait des bugs",
+  "un_r3": "Ce n'était pas ce que j'attendais (trop strict, trop souple, etc.)",
+  "un_r4": "Je n'en ai plus besoin",
+  "un_r5": "Consommation de batterie ou application lente",
+  "un_r6": "J'ai opté pour une autre application",
+  "un_r7": "Autre (inquiétude sur les autorisations, etc.)",
+  "un_other_ph": "Précisez le motif",
+  "un_details": "Détails ou commentaires",
+  "un_details_ph": "Qu'est-ce qui n'a pas fonctionné pour vous, ou qu'est-ce qui vous aurait fait continuer ?",
+  "un_submit": "Envoyer",
+  "un_sending": "Envoi en cours...",
+  "un_success_title": "Merci pour votre retour",
+  "un_success_desc": "Votre réponse a bien été envoyée. Nous lisons tous les messages et nous en servons pour améliorer Ripen.",
+  "un_error": "L'envoi a échoué. Veuillez patienter un instant et réessayer.",
+  "un_reasons_required": "Veuillez sélectionner au moins un motif.",
+  "un_privacy_note": "Votre réponse sert uniquement à améliorer Ripen."
+ },
+ "ko": {
+  "un_title": "Ripen 사용을 그만두신 이유가 궁금해요",
+  "un_desc": "Ripen을 사용해 주셔서 감사합니다. 그만두신 이유를 알려 주세요. 1분이면 끝나며 개선에 큰 도움이 됩니다.",
+  "un_required": "필수",
+  "un_optional": "선택",
+  "un_reasons_label": "그만두신 이유 (해당하는 항목 모두 선택)",
+  "un_r1": "설정하거나 사용하는 방법을 몰랐어요",
+  "un_r2": "차단이 제대로 되지 않았거나 오류가 있었어요",
+  "un_r3": "기대했던 것과 달랐어요 (너무 엄격함, 너무 느슨함 등)",
+  "un_r4": "더 이상 필요하지 않아요",
+  "un_r5": "배터리 소모가 크거나 앱이 느렸어요",
+  "un_r6": "다른 앱으로 바꿨어요",
+  "un_r7": "기타 (권한이 걱정됨 등)",
+  "un_other_ph": "이유를 적어 주세요",
+  "un_details": "자세한 내용 및 의견",
+  "un_details_ph": "어떤 점이 맞지 않았는지, 어떤 기능이 있었다면 계속 쓰셨을지 알려 주세요.",
+  "un_submit": "보내기",
+  "un_sending": "보내는 중…",
+  "un_success_title": "소중한 의견 감사합니다",
+  "un_success_desc": "답변을 보냈습니다. 주신 의견은 모두 읽고 Ripen 개선에 반영합니다.",
+  "un_error": "보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  "un_reasons_required": "이유를 하나 이상 선택해 주세요.",
+  "un_privacy_note": "답변은 Ripen 개선에만 사용합니다."
+ },
+ "it": {
+  "un_title": "Perché hai smesso di usare Ripen?",
+  "un_desc": "Grazie per aver provato Ripen. Dicci perché hai smesso: richiede un minuto e ci aiuta a migliorare.",
+  "un_required": "Obbligatorio",
+  "un_optional": "Facoltativo",
+  "un_reasons_label": "Perché hai smesso? (seleziona tutte le opzioni pertinenti)",
+  "un_r1": "Non sapevo come configurarlo o usarlo",
+  "un_r2": "Il blocco non funzionava bene / c'erano bug",
+  "un_r3": "Non era quello che mi aspettavo (troppo rigido, troppo permissivo, ecc.)",
+  "un_r4": "Non mi serve più",
+  "un_r5": "Consumo della batteria o app lenta",
+  "un_r6": "Sono passato a un'altra app",
+  "un_r7": "Altro (dubbi sulle autorizzazioni, ecc.)",
+  "un_other_ph": "Specifica, per favore",
+  "un_details": "Dettagli o commenti",
+  "un_details_ph": "Cosa non ha funzionato per te, o cosa ti avrebbe fatto continuare a usarlo?",
+  "un_submit": "Invia",
+  "un_sending": "Invio in corso...",
+  "un_success_title": "Grazie per il tuo feedback",
+  "un_success_desc": "La tua risposta è stata inviata. Leggiamo ogni risposta e la usiamo per migliorare Ripen.",
+  "un_error": "Invio non riuscito. Attendi un momento e riprova.",
+  "un_reasons_required": "Seleziona almeno un motivo.",
+  "un_privacy_note": "La tua risposta viene usata solo per migliorare Ripen."
+ }
+};
+      var SUPPORTED = Object.keys(MESSAGES);
+
+      function param(name) {
+        try { return (new URLSearchParams(location.search).get(name) || '').trim(); } catch (e) { return ''; }
+      }
+      function normalize(raw) {
+        var s = String(raw || '').trim().toLowerCase().replace(/_/g, '-').split('-')[0];
+        return SUPPORTED.indexOf(s) !== -1 ? s : '';
+      }
+
+      var msgs = MESSAGES.ja;
+      function apply(locale) {
+        msgs = MESSAGES[locale] || MESSAGES.en;
+        document.documentElement.lang = locale;
+        document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+        document.title = msgs.un_title;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (msgs[key] !== undefined) el.textContent = msgs[key];
+        });
+        document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-ph');
+          if (msgs[key] !== undefined) el.setAttribute('placeholder', msgs[key]);
+        });
+        document.getElementById('f-language').value = locale;
+      }
+
+      // アプリが ?lang= で端末の言語を渡す。無ければ覚えた言語 → ブラウザ言語 → 英語。
+      var initial = normalize(param('lang'));
+      if (!initial) {
+        try { initial = normalize(localStorage.getItem('ripen_lp_lang')); } catch (e) {}
+      }
+      if (!initial) initial = normalize(navigator.language) || 'en';
+
+      var selector = document.getElementById('lang-select');
+      selector.innerHTML = SUPPORTED.map(function (code) {
+        return '<option value="' + code + '">' + (LANG_NAMES[code] || code) + '</option>';
+      }).join('');
+      selector.value = initial;
+      selector.addEventListener('change', function () { apply(this.value); });
+      apply(initial);
+
+      // アプリが渡す匿名の診断（v=版 / from=開いた場所）。
+      var diag = [];
+      ['v', 'from'].forEach(function (k) {
+        var val = param(k).slice(0, 150);
+        if (val) diag.push(k + '=' + val);
+      });
+      document.getElementById('f-diagnostics').value = diag.join(', ');
+
+      var form = document.getElementById('survey-form');
+      var errorBox = document.getElementById('error-box');
+      var btn = document.getElementById('submit-btn');
+      var btnLabel = document.getElementById('submit-label');
+      var otherBox = document.getElementById('reason-other');
+      var otherText = document.getElementById('reason-other-text');
+
+      otherBox.addEventListener('change', function () {
+        otherText.hidden = !otherBox.checked;
+        if (otherBox.checked) otherText.focus(); else otherText.value = '';
+      });
+
+      function showError(text) {
+        errorBox.textContent = text;
+        errorBox.classList.add('show');
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        errorBox.classList.remove('show');
+        if (!form.querySelectorAll('input[name="reasons"]:checked').length) {
+          showError(msgs.un_reasons_required);
+          return;
+        }
+        btn.disabled = true;
+        btnLabel.textContent = msgs.un_sending;
+        fetch(ENDPOINT, { method: 'POST', body: new FormData(form) })
+          .then(function (res) { return res.json(); })
+          .then(function (json) {
+            if (!json.success) throw new Error(json.message || 'submit failed');
+            form.style.display = 'none';
+            document.getElementById('success').classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          })
+          .catch(function () {
+            showError(msgs.un_error);
+            btn.disabled = false;
+            btnLabel.textContent = msgs.un_submit;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

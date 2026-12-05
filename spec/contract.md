@@ -35,6 +35,7 @@ Kura LP の言語別URLは `/kura/<lang>/`（`<lang>` はストア画像と同�
 | `/ashiato-maker/uninstall.html` | `v` `days` `visits` `runs` `ev` `evLast` `evSpan` |
 | `/ashiato-maker/contact.html` | `v` `days` `visits` `runs` `ev` `evLast` `evSpan` `app` |
 | Lovent の問い合わせ | `device` `os` |
+| `/ripen/uninstall.html`（Android アプリのゲートから） | `lang` `v` `from` |
 - 診断値は hidden `diagnostics` にまとめて送る。`lang` は hidden `language` にも入れる。
 
 ## contact-api（`https://contact-api.warload57.workers.dev/`、POST multipart/form-data）
