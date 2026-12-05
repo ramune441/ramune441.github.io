@@ -7,6 +7,7 @@
 | `/<product>/` | LP | index | yes |
 | `/<product>/contact.html` | 問い合わせ | index | yes |
 | `/<product>/privacy-policy.html` | プライバシーポリシー | index | yes |
+| `/ripen/terms.html` | 利用規約（Ripen のアプリの設定から開く） | index | yes |
 | `/<product>/uninstall.html` | アンインストール理由アンケート | noindex | no |
 | `/<product>/promo.html` `store-images.html` `icon-512.html` 等 | 録画・画像生成用 | noindex | no |
 | `/<lang>/` | ポータルの言語別ページ（19 言語。日本語は `/`） | index | yes |
@@ -104,5 +105,5 @@
 ## 問い合わせ・アンケート
 - 各ページは成功をその場に表示する（AJAX 送信）。選択肢は英語の正規値で送り、表示だけ翻訳する。
 - 問い合わせ・アンインストールアンケート・プライバシーポリシーは 20 言語を 1 つの URL で、`?lang=` > 前回選んだ言語 > ブラウザ言語 > en の順に表示する。拡張が渡す `zh_TW` 形式も受ける → 注意: `_` 区切りを読めずブラウザ言語に落ちていた。
-- プライバシーポリシーは ja（足あとメーカー・Ripen）・en（SubDuo・SendReady・FormPilot）・ja と en（Kura）を正本とし、他の言語には正本が優先する旨を出す。
+- プライバシーポリシーと Ripen の利用規約は ja（足あとメーカー・Ripen）・en（SubDuo・SendReady・FormPilot）・ja と en（Kura）を正本とし、他の言語には正本が優先する旨を出す。
 - アンインストールアンケートは詳細欄を必須にする。
