@@ -3308,6 +3308,12 @@
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://ramune441.github.io/ripen/terms.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 
   <!-- kura-lp:start (node kura/build-lp.mjs) -->
   <url>

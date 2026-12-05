@@ -188,6 +188,7 @@
   <footer>
     <span>&copy; 2025 Ripen</span>
     <a href="privacy-policy.html" id="pp-link" target="_blank">Privacy Policy</a>
+    <a href="terms.html" id="terms-link" target="_blank">Terms of Service</a>
   </footer>
 
   <script>
@@ -236,9 +237,10 @@
         var key = el.getAttribute('data-i18n-ph');
         if (msgs[key] !== undefined) el.setAttribute('placeholder', msgs[key]);
       });
-      // 戻り先は表示言語の LP、プライバシーポリシーも同じ言語で開く
+      // 戻り先は表示言語の LP、プライバシーポリシー・利用規約も同じ言語で開く
       document.querySelectorAll('[data-lp-link]').forEach(function (a) { a.setAttribute('href', locale === 'ja' ? './' : locale + '/'); });
       document.getElementById('pp-link').setAttribute('href', 'privacy-policy.html?lang=' + locale);
+      document.getElementById('terms-link').setAttribute('href', 'terms.html?lang=' + locale);
       var langSelect = document.getElementById('langSelect');
       LANG_NAMES.forEach(function (l) { var o = document.createElement('option'); o.value = l[0]; o.textContent = l[1]; langSelect.appendChild(o); });
       langSelect.value = locale;

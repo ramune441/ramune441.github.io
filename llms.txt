@@ -14,7 +14,7 @@ Language pages live under each product path, for example `/kura/ja/` or `/sendre
 ## Android apps
 
 - [Kura](https://ramune441.github.io/kura/): an all-in-one photo app. It covers the gallery, cleanup of duplicates and blurry shots, AI editing, a private folder opened with the phone's screen lock, original-quality backup and moving from Google Photos. [Google Play](https://play.google.com/store/apps/details?id=app.kura.photos) · [Privacy](https://ramune441.github.io/kura/privacy-policy.html) · [Delete account](https://ramune441.github.io/kura/delete-account.html)
-- [Ripen](https://ramune441.github.io/ripen/): a reward-based habit and focus app. The longer you focus or study, the more free time you earn for social media and video apps. Presence detection runs on the device. [Google Play](https://play.google.com/store/apps/details?id=com.ripen.app) · [Privacy](https://ramune441.github.io/ripen/privacy-policy.html)
+- [Ripen](https://ramune441.github.io/ripen/): a reward-based habit and focus app. The longer you focus or study, the more free time you earn for social media and video apps. Presence detection runs on the device. [Google Play](https://play.google.com/store/apps/details?id=com.ripen.app) · [Privacy](https://ramune441.github.io/ripen/privacy-policy.html) · [Terms](https://ramune441.github.io/ripen/terms.html)
 
 ## Web services
 

@@ -6,24 +6,24 @@ import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {
-  LANGS, APP_LANGS, PLAY, HTML_KEYS, loadDicts, loadPp, loadContact, buildAll, outputPath, pageUrl, imageDir,
+  LANGS, APP_LANGS, PLAY, HTML_KEYS, loadDicts, loadPp, loadTerms, loadContact, buildAll, outputPath, pageUrl, imageDir,
   videoOf, limitOf, updateSitemap,
 } from './build-lp.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
-// loadDicts/loadPp/loadContact は、キーの過不足・空の値・許されない HTML で止まる
-const dicts = loadDicts(), pp = loadPp(), contact = loadContact();
+// loadDicts/loadPp/loadTerms/loadContact は、キーの過不足・空の値・許されない HTML で止まる
+const dicts = loadDicts(), pp = loadPp(), terms = loadTerms(), contact = loadContact();
 const page = code => fs.readFileSync(outputPath(code), 'utf8');
 const decode = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const codes = LANGS.map(l => l.code);
 
-test('LP, privacy policy and contact each have all 20 languages with complete keys', () => {
+test('LP, privacy policy, terms and contact each have all 20 languages with complete keys', () => {
   assert.equal(LANGS.length, 20);
-  for (const dir of ['lp-i18n', 'pp-i18n', 'contact-i18n']) {
+  for (const dir of ['lp-i18n', 'pp-i18n', 'terms-i18n', 'contact-i18n']) {
     assert.deepEqual(fs.readdirSync(path.join(here, dir)).map(f => f.replace('.json', '')).sort(), [...codes].sort(), dir);
   }
-  for (const set of [dicts, pp, contact]) assert.deepEqual(Object.keys(set).sort(), [...codes].sort());
+  for (const set of [dicts, pp, terms, contact]) assert.deepEqual(Object.keys(set).sort(), [...codes].sort());
 });
 
 test('every generated file is fresh (run node ripen/build-lp.mjs)', () => {
@@ -33,7 +33,7 @@ test('every generated file is fresh (run node ripen/build-lp.mjs)', () => {
 });
 
 test('each language is actually translated, not English left in place', () => {
-  for (const [name, set] of [['lp', dicts], ['pp', pp], ['contact', contact]]) {
+  for (const [name, set] of [['lp', dicts], ['pp', pp], ['terms', terms], ['contact', contact]]) {
     const en = set.en;
     for (const code of codes.filter(c => c !== 'en')) {
       const same = Object.keys(en).filter(k => set[code][k] === en[k] && !/^(Ripen|FAQ|Video|Dashboard|example@example\.com)$/.test(en[k]) && !k.endsWith('_tag'));
@@ -54,6 +54,11 @@ test('facts and emphasis survive translation', () => {
       assert.doesNotMatch(d[key], /<span class="\w+"><\/span>/, `${code}.${key} has an empty span`);
     }
     assert.match(pp[code].pp_s11_p, /^[^<]*<a href="contact\.html">[^<]+<\/a>[^<]*$/, `${code}.pp_s11_p keeps one contact link`);
+    assert.match(terms[code].tos_s8_p, /^[^<]*<a href="contact\.html">[^<]+<\/a>[^<]*$/, `${code}.tos_s8_p keeps one contact link`);
+    assert.match(terms[code].tos_s2_p, /^[^<]*<a href="privacy-policy\.html">[^<]+<\/a>[^<]*$/, `${code}.tos_s2_p keeps one privacy link`);
+    assert.match(terms[code].tos_updated, /2026/, `${code}.tos_updated keeps the year`);
+    assert.match(terms[code].tos_updated, /(^|[^\d])5([^\d]|$)/, `${code}.tos_updated keeps the day 5`);
+    assert.equal(dicts[code].footer_terms, terms[code].tos_title, `${code} LP footer uses the terms page title`);
     assert.equal(contact[code].contact_email_ph, 'example@example.com');
   }
 });
@@ -91,7 +96,7 @@ test('each page: canonical, one h1, localized meta, alt on every image, real Pla
     assert.ok(plays.length >= 3, `${code} Play links`);
     for (const p of plays) assert.equal(p, `href="${PLAY}&amp;hl=${lang.hl}"`, `${code} Play link`);
     assert.ok(html.includes(`/embed/${videoOf(code)}?`), `${code} video`);
-    assert.ok(html.includes(`privacy-policy.html?lang=${code}"`) && html.includes(`contact.html?lang=${code}"`), `${code} footer links`);
+    for (const f of ['privacy-policy', 'terms', 'contact']) assert.ok(html.includes(`${f}.html?lang=${code}"`), `${code} footer links ${f}`);
     assert.ok(!/data-i18n/.test(html), `${code} needs no runtime translation`);
   }
 });
@@ -168,6 +173,33 @@ test('privacy policy: 20 languages in i18n-pp.js, Japanese baseline, every key u
   assert.equal(ctx.document.documentElement.dir, 'ltr');
 });
 
+test('terms: 20 languages in i18n-terms.js, Japanese baseline, every key used, links follow the language', () => {
+  const html = fs.readFileSync(path.join(here, 'terms.html'), 'utf8');
+  const used = [...html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(used)].sort(), Object.keys(terms.en).filter(k => k !== 'tos_desc').sort());
+  assert.ok(html.includes(`<title>${terms.ja.tos_title}｜Ripen</title>`));
+  assert.ok(html.includes('<link rel="canonical" href="https://ramune441.github.io/ripen/terms.html">'));
+  assert.ok(html.includes('<meta property="og:url" content="https://ramune441.github.io/ripen/terms.html">'));
+  assert.match(html, /<meta name="description" content="[^"]+">/);
+  assert.ok(html.includes('<meta name="robots" content="index, follow">'));
+  assert.ok(html.includes('<script src="i18n-terms.js"></script>') && !html.includes('i18n-pp.js'));
+  assert.ok(html.includes(terms.ja.tos_s4_li2), 'the Japanese baseline is filled in');
+  // ?lang=ar: タイトル・右から左・本文のプライバシーポリシー／お問い合わせのリンクが ar になる（DOM の代わりに最小のスタブ）
+  const link = href => ({href, setAttribute(k, v) { this.href = v; }});
+  const links = {pp: link('privacy-policy.html'), contact: link('contact.html')};
+  const ctx = {document: {querySelectorAll: sel => sel.includes('data-pp-link') ? [links.pp] : sel.includes('data-contact-link') ? [links.contact] : [],
+    querySelector: () => null, getElementById: () => null, documentElement: {}, title: ''},
+    location: {search: '?lang=ar', pathname: '/ripen/terms.html', hash: ''}, navigator: {language: 'en'}, localStorage: {getItem: () => null}, history: {}};
+  vm.runInNewContext(fs.readFileSync(path.join(here, 'i18n-terms.js'), 'utf8'), ctx);
+  assert.equal(ctx.document.title, `${terms.ar.tos_title}｜Ripen`);
+  assert.equal(ctx.document.documentElement.dir, 'rtl');
+  assert.equal(links.pp.href, 'privacy-policy.html?lang=ar');
+  assert.equal(links.contact.href, 'contact.html?lang=ar');
+  const contactHtml = fs.readFileSync(path.join(here, 'contact.html'), 'utf8');
+  assert.match(contactHtml, /<a href="terms\.html" id="terms-link"/, 'the contact footer links the terms');
+  assert.ok(contactHtml.includes(`getElementById('terms-link').setAttribute('href', 'terms.html?lang=' + locale)`));
+});
+
 test('contact keeps the same endpoint, fields and values as before, in 20 languages', () => {
   const now = fs.readFileSync(path.join(here, 'contact.html'), 'utf8');
   const before = execFileSync('git', ['show', 'HEAD:ripen/contact.html'], {cwd: root, encoding: 'utf8'});
@@ -201,5 +233,6 @@ test('the sitemap updater (only with --sitemap) lists every language with altern
   assert.equal((block.match(/<xhtml:link /g) || []).length, 20 * 21);
   assert.ok(next.includes('<loc>https://ramune441.github.io/ripen/contact.html</loc>'));
   assert.ok(next.includes('<loc>https://ramune441.github.io/ripen/privacy-policy.html</loc>'));
+  assert.ok(next.includes('<loc>https://ramune441.github.io/ripen/terms.html</loc>'));
   assert.equal(updateSitemap(updateSitemap(raw, false, '2026-11-10'), false, '2026-12-01'), updateSitemap(raw, false, '2026-11-10'), 'unchanged pages keep their lastmod');
 });

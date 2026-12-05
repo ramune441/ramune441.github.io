@@ -1,8 +1,10 @@
-// Ripen の LP（20 言語）・プライバシーポリシー・お問い合わせの文言を生成する。
+// Ripen の LP（20 言語）・プライバシーポリシー・利用規約・お問い合わせの文言を生成する。
 //   入力: ripen/lp-template.html（LP の形）、ripen/lp-i18n/<lang>.json（LP の文言）、
-//         ripen/pp-i18n/<lang>.json（プライバシーポリシー。ja が正）、ripen/contact-i18n/<lang>.json（お問い合わせ）
+//         ripen/pp-i18n/<lang>.json（プライバシーポリシー。ja が正）、ripen/terms-i18n/<lang>.json（利用規約。ja が正）、
+//         ripen/contact-i18n/<lang>.json（お問い合わせ）
 //   出力: ripen/index.html（日本語）、ripen/<lang>/index.html（ほか 19 言語）、
-//         ripen/i18n-pp.js と privacy-policy.html の既定文（日本語）・<head>、contact.html の辞書・既定文（日本語）・<head>
+//         ripen/i18n-pp.js と privacy-policy.html の既定文（日本語）・<head>、
+//         ripen/i18n-terms.js と terms.html の既定文（日本語）・<head>、contact.html の辞書・既定文（日本語）・<head>
 // 使い方: node ripen/build-lp.mjs（Node だけで動く）。文言や形を直したら実行して、生成物ごとコミットする。
 //         node ripen/build-lp.mjs --sitemap で sitemap.xml の Ripen LP 部分（ripen-lp:start〜end）も作り直す。
 import fs from 'node:fs';
@@ -56,6 +58,7 @@ export const limitOf = (code, kind) => LIMITS[kind][CJK.includes(code) ? 1 : 0];
 export const HTML_KEYS = ['hero_h1', 'concept_h', 'problem_p', 'show1_h3', 'show2_h3', 'show3_h3', 'show4_h3', 'show5_h3', 'cta_h2'];
 const ALLOWED_TAG = /<(?!br>|span class="(accent|gold|highlight)">|\/span>)/;
 export const PP_HTML_KEYS = ['pp_s11_p'];
+export const TERMS_HTML_KEYS = ['tos_s2_p', 'tos_s8_p'];
 const FAQ_COUNT = 8, FEAT_COUNT = 9, SHOTS = ['store-image-1', 'store-image-2', 'store-image-3', 'store-image-4', 'store-image-5'];
 
 export const pageUrl = code => BASE_URL + (code === 'ja' ? '' : code + '/');
@@ -85,6 +88,7 @@ export function loadSet(dir, htmlKeys, allowed = ALLOWED_TAG) {
 }
 export const loadDicts = () => loadSet('lp-i18n', HTML_KEYS);
 export const loadPp = () => loadSet('pp-i18n', PP_HTML_KEYS, /<(?!a href="contact\.html">|\/a>)/);
+export const loadTerms = () => loadSet('terms-i18n', TERMS_HTML_KEYS, /<(?!a href="(contact|privacy-policy)\.html">|\/a>)/);
 export const loadContact = () => loadSet('contact-i18n', []);
 
 function jsonLd(lang, d) {
@@ -204,15 +208,22 @@ function singlePageHead({title, desc, url, imageAlt}) {
   ].join('\n');
 }
 
-// i18n-pp.js: 20 言語の辞書＋切り替え。?lang= > 前に選んだ言語（ripen_lp_lang）> ブラウザ言語 > 日本語（HTML の既定文）
-export function renderPpScript(pp) {
+// 1 つの URL を ?lang= で切り替える法務ページ（プライバシーポリシー・利用規約）
+export const LEGAL_PAGES = [
+  {name: 'プライバシーポリシー', html: 'privacy-policy.html', script: 'i18n-pp.js', dir: 'pp-i18n', title: 'pp_title', desc: 'pp_desc', htmlKeys: PP_HTML_KEYS, load: loadPp},
+  {name: '利用規約', html: 'terms.html', script: 'i18n-terms.js', dir: 'terms-i18n', title: 'tos_title', desc: 'tos_desc', htmlKeys: TERMS_HTML_KEYS, load: loadTerms},
+];
+
+// i18n-pp.js / i18n-terms.js: 20 言語の辞書＋切り替え。?lang= > 前に選んだ言語（ripen_lp_lang）> ブラウザ言語 > 日本語（HTML の既定文）
+export function renderLegalScript(messages, page) {
   const langs = LANGS.map(l => [l.code, l.name, l.ogLocale, l.hreflang]);
-  return `// 生成物: ripen/pp-i18n/<lang>.json から node ripen/build-lp.mjs で作る。直接直さない。
-// Ripen のプライバシーポリシーを 20 言語で表示する（日本語が正。HTML の既定文は日本語）。
+  return `// 生成物: ripen/${page.dir}/<lang>.json から node ripen/build-lp.mjs で作る。直接直さない。
+// Ripen の${page.name}を 20 言語で表示する（日本語が正。HTML の既定文は日本語）。
 // 言語は ?lang= > 前に選んだ言語（localStorage ripen_lp_lang）> ブラウザ言語 > 日本語。ar は右から左。
 (function () {
-  var MESSAGES = ${JSON.stringify(pp).replace(/</g, '\\u003c')};
+  var MESSAGES = ${JSON.stringify(messages).replace(/</g, '\\u003c')};
   var LANGS = ${JSON.stringify(langs)};
+  var TITLE = '${page.title}', DESC = '${page.desc}';
   var KEY = 'ripen_lp_lang';
   var codes = LANGS.map(function (l) { return l[0]; });
   function normalize(tag) {
@@ -239,14 +250,15 @@ export function renderPpScript(pp) {
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = d[el.getAttribute('data-i18n')]; });
     document.querySelectorAll('[data-i18n-html]').forEach(function (el) { el.innerHTML = d[el.getAttribute('data-i18n-html')]; });
     document.querySelectorAll('[data-contact-link] a, a[data-contact-link]').forEach(function (a) { a.setAttribute('href', 'contact.html?lang=' + lang); });
+    document.querySelectorAll('[data-pp-link] a, a[data-pp-link]').forEach(function (a) { a.setAttribute('href', 'privacy-policy.html?lang=' + lang); });
     document.querySelectorAll('[data-lp-link]').forEach(function (a) { a.setAttribute('href', lang === 'ja' ? './' : lang + '/'); });
     var root = document.documentElement;
     root.lang = LANGS[codes.indexOf(lang)][3];
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    var title = d.pp_title + '｜Ripen';
+    var title = d[TITLE] + '｜Ripen';
     document.title = title;
     setMeta('meta[property="og:title"]', title); setMeta('meta[name="twitter:title"]', title);
-    setMeta('meta[name="description"]', d.pp_desc); setMeta('meta[property="og:description"]', d.pp_desc); setMeta('meta[name="twitter:description"]', d.pp_desc);
+    setMeta('meta[name="description"]', d[DESC]); setMeta('meta[property="og:description"]', d[DESC]); setMeta('meta[name="twitter:description"]', d[DESC]);
     setMeta('meta[property="og:locale"]', LANGS[codes.indexOf(lang)][2]);
     var sel = document.getElementById('langSelect'); if (sel) sel.value = lang;
   }
@@ -264,11 +276,11 @@ export function renderPpScript(pp) {
 `;
 }
 
-export function renderPrivacy(html, pp) {
-  const ja = pp.ja;
+export function renderLegal(html, messages, page) {
+  const ja = messages.ja;
   html = replaceBlock(html, '<!-- seo:start (node ripen/build-lp.mjs) -->', '<!-- seo:end -->',
-    singlePageHead({title: `${ja.pp_title}｜Ripen`, desc: ja.pp_desc, url: `${BASE_URL}privacy-policy.html`, imageAlt: 'Ripen'}), 'privacy-policy.html');
-  return fillBaseline(html, ja, PP_HTML_KEYS);
+    singlePageHead({title: `${ja[page.title]}｜Ripen`, desc: ja[page.desc], url: `${BASE_URL}${page.html}`, imageAlt: 'Ripen'}), page.html);
+  return fillBaseline(html, ja, page.htmlKeys);
 }
 
 export function renderContact(html, contact) {
@@ -309,12 +321,15 @@ export function updateSitemap(raw, changed, today = new Date().toISOString().sli
 
 // 生成物の一覧（パス → 中身）。テストも同じものを作って比べる
 export function buildAll() {
-  const dicts = loadDicts(), pp = loadPp(), contact = loadContact();
+  const dicts = loadDicts(), contact = loadContact();
   const files = new Map();
   for (const lang of LANGS) files.set(outputPath(lang.code), render(lang, dicts[lang.code], dicts));
-  files.set(path.join(here, 'i18n-pp.js'), renderPpScript(pp));
   const read = f => fs.readFileSync(path.join(here, f), 'utf8');
-  files.set(path.join(here, 'privacy-policy.html'), renderPrivacy(read('privacy-policy.html'), pp));
+  for (const page of LEGAL_PAGES) {
+    const messages = page.load();
+    files.set(path.join(here, page.script), renderLegalScript(messages, page));
+    files.set(path.join(here, page.html), renderLegal(read(page.html), messages, page));
+  }
   files.set(path.join(here, 'contact.html'), renderContact(read('contact.html'), contact));
   return files;
 }

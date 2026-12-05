@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- 文言は ripen/terms-i18n/<lang>.json（日本語が正）。既定文・<head> の SEO 部分・i18n-terms.js は node ripen/build-lp.mjs が書く。 -->
+<html lang="ja" dir="ltr" prefix="og: https://ogp.me/ns#">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YHTG3FQSX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4YHTG3FQSX');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- seo:start (node ripen/build-lp.mjs) -->
+  <title>利用規約｜Ripen</title>
+  <meta name="description" content="Androidアプリ「Ripen」の利用規約。無料で使えること、アプリのブロックは確実な制限ではなく回避できること、効果を保証しないこと、免責、規約の変更、日本法への準拠を定めます。">
+  <meta name="author" content="Ramune">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ramune441.github.io/ripen/terms.html">
+  <meta property="og:title" content="利用規約｜Ripen">
+  <meta property="og:description" content="Androidアプリ「Ripen」の利用規約。無料で使えること、アプリのブロックは確実な制限ではなく回避できること、効果を保証しないこと、免責、規約の変更、日本法への準拠を定めます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ramune441.github.io/ripen/terms.html">
+  <meta property="og:image" content="https://ramune441.github.io/ripen/images/store/ja/store-image-feature.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta property="og:image:alt" content="Ripen">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:site_name" content="Ripen">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="利用規約｜Ripen">
+  <meta name="twitter:description" content="Androidアプリ「Ripen」の利用規約。無料で使えること、アプリのブロックは確実な制限ではなく回避できること、効果を保証しないこと、免責、規約の変更、日本法への準拠を定めます。">
+  <meta name="twitter:image" content="https://ramune441.github.io/ripen/images/store/ja/store-image-feature.png">
+  <!-- seo:end -->
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root { --green: #34C759; --green-a: #69F0AE; --gold: #FFD60A;
+      --bg: #0A0A0A; --text: #F4F7F5; --text-sub: rgba(255,255,255,0.66); --border: rgba(255,255,255,0.10); }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans KR', 'Noto Sans Thai', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.95; -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--green-a); }
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 56px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-inner { max-width: 760px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-brand .nav-icon { width: 30px; height: 30px; border-radius: 8px; overflow:hidden; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow:0 0 0 1px var(--border); }
+    .nav-brand .nav-icon svg { width: 23px; height: 23px; }
+    .nav-brand a { font-weight: 800; font-size: 16px; color: var(--text); text-decoration: none; }
+    .lang-select { background: #161616; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; font-family: inherit; cursor: pointer; }
+    .lang-select:focus { outline: none; border-color: var(--green); }
+    .container { max-width: 760px; margin: 0 auto; padding: 48px 24px 80px; }
+    h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .updated { font-size: 13px; color: var(--text-sub); margin-bottom: 40px; }
+    h2 { font-size: 20px; font-weight: 700; margin-top: 40px; margin-bottom: 12px; color: var(--text); }
+    h2 .num { color: var(--green); margin-right: 8px; }
+    p, ul { font-size: 15px; color: var(--text-sub); margin-bottom: 16px; }
+    ul { padding-left: 24px; }
+    li { margin-bottom: 8px; }
+    .callout { background: rgba(52,199,89,0.07); border: 1px solid rgba(52,199,89,0.22); border-radius: 14px; padding: 18px 22px; margin-bottom: 16px; }
+    .callout p { margin: 0; color: var(--text); }
+    footer { text-align: center; padding: 32px 24px; font-size: 13px; color: var(--text-sub); border-top: 1px solid var(--border); }
+    footer a { color: inherit; text-decoration: none; opacity: 0.8; }
+    [dir="rtl"] h2 .num { margin-right: 0; margin-left: 8px; }
+    [dir="rtl"] ul { padding-left: 0; padding-right: 24px; }
+    @media (max-width: 480px) { .container { padding: 32px 16px 64px; } h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <div class="nav-icon">
+          <svg viewBox="0 0 108 108" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="fruitG" gradientUnits="userSpaceOnUse" cx="66.5" cy="56.5" r="21.7">
+                <stop offset="0" stop-color="#FFD60A"/>
+                <stop offset="1" stop-color="#FF9F0A"/>
+              </radialGradient>
+            </defs>
+            <g transform="translate(54,54) scale(1.42) translate(-57.5,-52.9)">
+              <path d="M40,84 C43,70 46,56 56.5,41.5" fill="none" stroke="#2E9E4F" stroke-width="6" stroke-linecap="round"/>
+              <path d="M44,72.5 C45.3,69.25 38.36,64.86 29,66.5 C34.64,74.14 42.7,75.75 44,72.5 Z" fill="#34C759"/>
+              <path d="M49,57 C56,53 63,49 69.5,49.5" fill="none" stroke="#2E9E4F" stroke-width="4" stroke-linecap="round"/>
+              <path d="M70,48.5 C71.63,50.95 76.83,48.99 79,42.5 C72.17,42.01 68.37,46.05 70,48.5 Z" fill="#34C759"/>
+              <circle cx="70.5" cy="61.5" r="14" fill="url(#fruitG)"/>
+              <path d="M63.3,56.3 C61.9,59.3 62.3,63.1 64.3,65.5 C61.1,63.5 60.3,58.7 63.3,56.3 Z" fill="rgba(255,255,255,0.55)"/>
+              <path d="M56.5,33 C51.1,30.25 52.61,21.78 56.5,22 C60.39,21.78 61.9,30.25 56.5,33 Z" fill="#F9C9D8"/>
+              <path d="M58.88,34.73 C59.82,28.74 68.35,27.56 69.34,31.33 C70.75,34.96 63.16,39.01 58.88,34.73 Z" fill="#F9C9D8"/>
+              <path d="M57.97,37.52 C63.95,36.57 67.71,44.31 64.44,46.42 C61.42,48.89 55.22,42.92 57.97,37.52 Z" fill="#F9C9D8"/>
+              <path d="M55.03,37.52 C57.78,42.92 51.58,48.89 48.56,46.42 C45.29,44.31 49.05,36.57 55.03,37.52 Z" fill="#F9C9D8"/>
+              <path d="M54.12,34.73 C49.84,39.01 42.25,34.96 43.66,31.33 C44.65,27.56 53.18,28.74 54.12,34.73 Z" fill="#F9C9D8"/>
+              <circle cx="56.5" cy="35.5" r="4" fill="#FFD60A"/>
+              <path d="M80,33.5 C83.02,31.16 87.51,34.3 86.34,36.46 C85.44,38.74 80.15,37.32 80,33.5 Z" fill="#F2A9C0"/>
+            </g>
+          </svg>
+        </div>
+        <a href="./" data-lp-link>Ripen</a>
+      </div>
+      <select id="langSelect" class="lang-select" aria-label="Language"></select>
+    </div>
+  </nav>
+  <div class="container">
+    <h1 data-i18n="tos_title">利用規約</h1>
+    <p class="updated"><span data-i18n="tos_updated">最終更新日: 2026年12月5日</span><br><span data-i18n="tos_authority">本規約は日本語版を正とします。</span></p>
+
+    <p data-i18n="tos_intro">本利用規約（以下「本規約」）は、Ramune が開発・提供する Android アプリ「Ripen」（以下「本アプリ」）を利用する際の条件を定めます。本アプリを利用した時点で、本規約に同意したものとみなします。</p>
+
+    <div class="callout">
+      <p data-i18n="tos_callout">要点：本アプリは無料で、アカウント登録はありません。アプリのブロックは誘惑を減らすための歯止めで、確実に利用を止めるものではありません。本アプリは現状のまま提供され、法令で認められる範囲で、Ramune は本アプリの利用によって生じた損害について責任を負いません。</p>
+    </div>
+
+    <h2><span class="num">1.</span><span data-i18n="tos_h1">本アプリの内容</span></h2>
+    <p data-i18n="tos_s1_p">本アプリでは、SNS や動画などのアプリを「禁止アプリ」として選び、集中する時間帯を設定します。時間帯の中では、集中タイマーを最後まで続けるか単語クイズに答えることで、禁止アプリを使える時間を獲得できます。時間帯の外では、禁止アプリも制限なく使えます。</p>
+
+    <h2><span class="num">2.</span><span data-i18n="tos_h2">料金・アカウント・データ</span></h2>
+    <p data-i18n-html="tos_s2_p" data-pp-link>本アプリは無料で利用できます。アカウント登録はなく、記録や設定は端末内に保存されます。情報の扱いは<a href="privacy-policy.html">プライバシーポリシー</a>に定めるとおりです。</p>
+
+    <h2><span class="num">3.</span><span data-i18n="tos_h3">必要な許可</span></h2>
+    <p data-i18n="tos_s3_p">本アプリは、前面のアプリを判別してブロック画面を表示するため、使用状況アクセスとアクセシビリティの許可を必要とします。これらの許可がない場合や取り消された場合、本アプリは禁止アプリをブロックできません。</p>
+
+    <h2><span class="num">4.</span><span data-i18n="tos_h4">ブロックの限界</span></h2>
+    <p data-i18n="tos_s4_p">本アプリのブロックは、使いすぎを防ぐための「ゆるい歯止め」であり、確実な制限ではありません。たとえば次のような場合、ブロックが働かない、または回避されることがあります。</p>
+    <ul>
+      <li data-i18n="tos_s4_li1">本アプリの再インストールや、アプリのデータの削除</li>
+      <li data-i18n="tos_s4_li2">端末の日付や時刻の変更</li>
+      <li data-i18n="tos_s4_li3">端末メーカーの省電力機能などによるアクセシビリティサービスの停止</li>
+    </ul>
+    <p data-i18n="tos_s4_p2">本アプリは、集中力・学習の成果・生産性・健康などへの効果を保証しません。</p>
+
+    <h2><span class="num">5.</span><span data-i18n="tos_h5">免責</span></h2>
+    <p data-i18n="tos_s5_p">本アプリは「現状のまま」提供されます。Ramune は、本アプリに不具合がないこと、常に利用できること、特定の目的に適合することを保証しません。</p>
+    <p data-i18n="tos_s5_p2">Ramune は、法令で認められる範囲で、本アプリを利用したこと、または利用できなかったことによって生じた損害（データの消失を含みます）について責任を負いません。ただし、Ramune の故意または重大な過失による場合を除きます。</p>
+
+    <h2><span class="num">6.</span><span data-i18n="tos_h6">本アプリと本規約の変更</span></h2>
+    <p data-i18n="tos_s6_p">Ramune は、本アプリの内容を変更し、または提供を終了することがあります。本規約を改定することもあり、その場合は本ページ上部の「最終更新日」を更新します。改定後に本アプリを使い続けた場合、改定後の本規約に同意したものとみなします。</p>
+
+    <h2><span class="num">7.</span><span data-i18n="tos_h7">準拠法</span></h2>
+    <p data-i18n="tos_s7_p">本規約は日本法に準拠し、日本法に従って解釈されます。</p>
+
+    <h2><span class="num">8.</span><span data-i18n="tos_h8">お問い合わせ</span></h2>
+    <p data-i18n-html="tos_s8_p" data-contact-link>本規約に関するご質問は、<a href="contact.html">お問い合わせフォーム</a>よりご連絡ください。</p>
+  </div>
+  <footer>
+    <a href="./" data-lp-link data-i18n="tos_home">ホーム</a> &nbsp;·&nbsp; &copy; 2026 Ripen by Ramune
+  </footer>
+
+  <script src="i18n-terms.js"></script>
+</body>
+</html>
