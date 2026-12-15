@@ -86,19 +86,12 @@ html += `<section class="shot phone intro" id="p1">
   <div class="brand">
     <div class="row">${ICON_SVG('16 16 76 76')}<b>${t('app_name')}</b></div>
     <small>${C.one}</small>
-    <div class="tags">
-      ${TAGS}
-    </div>
   </div>
   <div class="device">${screen('photos', PHONE)}</div>
-  <div class="print" style="left:22px;top:1010px;transform:rotate(-7deg)">
-    ${photoCard({ src:'p401', title:t('session_today'), detail:`2023 · ${pl('stats_items', 12)}`, w:330, h:420, style:'object-position:30% 50%' })}
-    <div class="foot">${mi('auto_awesome', 'mo')}${t('memories_title')}</div></div>
-  <div class="heart" style="left:300px;top:970px">${mi('favorite')}</div>
-  <div class="print" style="right:22px;top:1330px;transform:rotate(6deg)">
-    ${photoCard({ src:'p436', title:C.cities[2], detail:`2025 · ${pl('stats_items', 23)}`, w:320, h:300 })}
-    <div class="foot">${mi('place', 'mo')}${t('places_title')}</div></div>
-  ${FREED_CARD.replace('class="freed"', 'class="freed" style="left:36px;top:1590px"')}
+  <div class="print ba">
+    <figure><img src="${P('edit-before')}"><b>${C.b7}</b></figure>
+    <figure class="after"><img src="${P('edit-smolder')}"><b>${C.a7}</b></figure></div>
+  ${FREED_CARD.replace('class="freed"', 'class="freed big"')}
 </section>`;
 const shot = (id, cls, h, s, body) => `<section class="shot phone ${cls}" id="${id}">${ROOF(1300, 'left:-110px;top:40px')}
   <div class="cap"><h1>${h}</h1><p>${s}</p></div>${body}</section>`;
@@ -177,11 +170,9 @@ window.READY = (async () => {
   for (let s = 40; ytLine.scrollWidth > ytLine.clientWidth && s > 22; s -= .5) ytLine.style.fontSize = s + 'px';
   // A print's place name stays on one line.
   document.querySelectorAll('.print .tx b').forEach(b => shrink(b, 24));
-  // The tagline stays on one line, within the brand's width (as a flex item it grows to its text); the tags stay on two rows.
+  // The introduction's tagline is read at a fifth of its size in search results: as large as two lines allow.
   const intro = document.querySelector('.intro .brand small');
-  for (let s = 46; intro.offsetWidth > intro.parentElement.clientWidth && s > 28; s -= .5) intro.style.fontSize = s + 'px';
-  const tags = document.querySelector('.intro .tags');
-  for (let s = 28; tags.offsetHeight > 140 && s > 20; s -= .5) tags.querySelectorAll('.tag').forEach(el => el.style.fontSize = s + 'px');
+  for (let s = 104; (intro.scrollWidth > intro.parentElement.clientWidth || intro.offsetHeight > s * 1.12 * 2 + 4) && s > 56; s -= 1) intro.style.fontSize = s + 'px';
   return true;
 })();
 </script>
