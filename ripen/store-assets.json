@@ -1,0 +1,16 @@
+{
+  "languages": ["en", "ja", "zh", "zh-TW", "ko", "es", "fr", "de", "pt", "it", "ru", "id", "hi", "tr", "vi", "th", "pl", "ar", "nl", "bn"],
+  "rtl": ["ar"],
+  "screenshotOrder": [1, 2, 3, 4, 5, 6, 7, 8],
+  "sizes": {
+    "screenshot": [1080, 1920],
+    "feature": [1024, 500],
+    "thumbnail": [1280, 720]
+  },
+  "playLanguages": {
+    "en": ["en-US"], "ja": ["ja-JP"], "zh": ["zh-CN"], "zh-TW": ["zh-TW"], "ko": ["ko-KR"],
+    "es": ["es-ES", "es-419"], "fr": ["fr-FR"], "de": ["de-DE"], "pt": ["pt-BR", "pt-PT"], "it": ["it-IT"],
+    "ru": ["ru-RU"], "id": ["id"], "hi": ["hi-IN"], "tr": ["tr-TR"], "vi": ["vi"], "th": ["th"],
+    "pl": ["pl-PL"], "ar": ["ar"], "nl": ["nl-NL"], "bn": ["bn-BD"]
+  }
+}

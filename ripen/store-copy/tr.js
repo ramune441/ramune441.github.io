@@ -1,0 +1,26 @@
+// Ripen store image copy (Türkçe), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["tr"] = {
+  tagline: "Emeğin meyve versin.",
+  fgLine: "Odaklan ya da kelime öğren, uygulama süresi kazan.",
+  h1: "Ekran süreni\n<em>emeğinle kazan.</em>",
+  s1: "Bir odak seansını ya da bir set İngilizce kelimeyi bitir, engellenen uygulamalarda süre kazan.",
+  h2: "Her odak\n<em>karşılığını verir.</em>",
+  s2: "25 dakikayı bitir, 5 dakika kazan. Kameradan uzaklaşırsan zamanlayıcı durur.",
+  onDevice: "Yüz algılama cihazda",
+  h3: "Kelime öğren,\n<em>süre kazan.</em>",
+  s3: "10 doğru, 5 dakika. CEFR A1–C2 arası 10.000+ kelime, TOEIC ve fazlası.",
+  words: "10.000+ kelime",
+  h4: "Süre bitti mi?\nHepsi <em>kilitli.</em>",
+  s4: "Odak aralıklarında engelli uygulamalar yalnızca süren varken açılır.",
+  h5: "Senin haftan,\n<em>senin kuralların.</em>",
+  s5: "Haftalık tabloya odak aralıkları çiz; her birinin kendi uygulamaları ve ödülleri olsun.",
+  freeOutside: "Odak aralıkları dışında sınır yok",
+  h6: "Odağının\n<em>büyüdüğünü gör.</em>",
+  s6: "Odak süresi, seriler ve en çok odaklandığın saatler — 30 gün tek bakışta.",
+  h7: "Kararlılığını\n<em>kilit altına al.</em>",
+  s7: "Kilitli bir kuralı değiştirmek için kilit açmayı planla ve 1–30 gün bekle.",
+  h8: "Her şey\n<em>telefonunda kalır.</em>",
+  s8: "Kamera yalnızca orada olduğunu kontrol eder. Hiçbir görüntü kaydedilmez veya gönderilmez.",
+  privacy: ["Yüz algılama cihazda", "Görüntü kaydı ya da gönderimi yok", "Hesap gerekmez", "Analiz verisi gönderilmez"],
+};

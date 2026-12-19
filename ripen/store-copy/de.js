@@ -1,0 +1,26 @@
+// Ripen store image copy (Deutsch), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["de"] = {
+  tagline: "Lass deine Mühe reifen.",
+  fgLine: "Fokussieren oder Vokabeln lernen – und App-Zeit verdienen.",
+  h1: "Verdien dir\n<em>deine Scrollzeit.</em>",
+  s1: "Schaff eine Fokus-Session oder Vokabelrunde und verdien Zeit für gesperrte Apps.",
+  h2: "Jeder Fokus\n<em>zahlt sich aus.</em>",
+  s2: "25 Minuten geschafft, 5 Minuten verdient. Verlässt du die Kamera, stoppt der Timer.",
+  onDevice: "Gesichtserkennung auf dem Gerät",
+  h3: "Vokabeln lernen,\n<em>Zeit verdienen.</em>",
+  s3: "10 richtig, 5 Minuten verdient. Über 10.000 Wörter von A1 bis C2, TOEIC und mehr.",
+  words: "10.000+ Wörter",
+  h4: "Keine Zeit mehr?\nApps <em>bleiben zu.</em>",
+  s4: "In deinen Fokusfenstern öffnen sich gesperrte Apps nur, solange du noch Zeit hast.",
+  h5: "Deine Woche,\n<em>deine Regeln.</em>",
+  s5: "Zeichne Fokusfenster in ein Wochenraster – jedes mit eigenen Apps und Belohnungen.",
+  freeOutside: "Außerhalb der Fokusfenster kein Limit",
+  h6: "Sieh deinen\n<em>Fokus wachsen.</em>",
+  s6: "Fokuszeit, Serien und deine stärksten Stunden – 30 Tage auf einen Blick.",
+  h7: "Schließ deine\n<em>Vorsätze ab.</em>",
+  s7: "Um eine gesperrte Regel zu ändern, planst du die Entsperrung und wartest 1–30 Tage.",
+  h8: "Alles bleibt\n<em>auf deinem Handy.</em>",
+  s8: "Die Kamera prüft nur, ob du da bist. Bilder werden nie gespeichert oder gesendet.",
+  privacy: ["Gesichtserkennung auf dem Gerät", "Keine Bilder gespeichert oder gesendet", "Kein Konto nötig", "Keine Analysedaten gesendet"],
+};

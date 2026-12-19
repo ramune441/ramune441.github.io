@@ -45,7 +45,7 @@ test('each language is actually translated, not English left in place', () => {
 test('facts and emphasis survive translation', () => {
   for (const code of codes) {
     const d = dicts[code];
-    for (const [key, text] of [['hero_note', '8.0'], ['faq8_a', '8.0'], ['concept_sub', '25'], ['faq5_a', '30'], ['feat6_p', '30'], ['note5', '12'], ['feat9_h3', '12'], ['show1_f3', '120']]) {
+    for (const [key, text] of [['hero_note', '8.0'], ['faq8_a', '8.0'], ['concept_sub', '25'], ['faq5_a', '30'], ['feat6_p', '30'], ['note5', '20'], ['feat9_h3', '20'], ['feat9_p', '20'], ['show1_f3', '120']]) {
       assert.ok(d[key].includes(text), `${code}.${key} should contain ${text}: ${d[key]}`);
     }
     for (const key of HTML_KEYS) {

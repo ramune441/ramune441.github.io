@@ -1,0 +1,26 @@
+// Ripen store image copy (한국어), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["ko"] = {
+  tagline: "노력이 열매 맺도록.",
+  fgLine: "집중하거나 영단어를 풀고, SNS 시간을 버세요.",
+  h1: "SNS 시간은\n<em>노력으로 번다.</em>",
+  s1: "집중이나 영단어 한 세트를 끝내면 차단한 앱을 쓸 시간이 생겨요.",
+  h2: "집중할수록\n<em>시간이 익는다.</em>",
+  s2: "25분 완주하면 +5분. 카메라가 자리에 있는지 확인하고, 자리를 비우면 타이머가 멈춰요.",
+  onDevice: "얼굴 인식은 기기 안에서",
+  h3: "영단어로도\n<em>시간을 번다.</em>",
+  s3: "10문제 맞히면 +5분. CEFR A1~C2 1만 단어 이상, 토익·비즈니스까지.",
+  words: "1만+ 단어",
+  h4: "시간이 없으면\n앱은 <em>안 열린다.</em>",
+  s4: "시간대 안에서는 번 시간만큼만 차단 앱을 쓸 수 있어요. 다 쓰면 다시 집중이나 단어로.",
+  h5: "시간대마다\n<em>규칙을 다르게.</em>",
+  s5: "주간 그리드에 시간대를 그려요. 아침·업무·저녁마다 다른 규칙, 시간대 밖은 자유.",
+  freeOutside: "시간대 밖은 자유",
+  h6: "쌓인 노력이\n<em>눈에 보인다.</em>",
+  s6: "오늘의 집중, 연속 일수, 집중이 잘되는 시간대까지 최근 30일을 한눈에.",
+  h7: "순간의 유혹에\n<em>자물쇠를.</em>",
+  s7: "설정 잠금 중에는 해제를 예약하고 1~30일을 기다려야 규칙을 바꿀 수 있어요.",
+  h8: "기록도 얼굴 인식도\n<em>이 폰 안에서만.</em>",
+  s8: "카메라는 자리 확인에만 쓰고, 이미지는 저장도 전송도 하지 않아요.",
+  privacy: ["얼굴 인식은 기기 안에서 처리", "이미지 저장·전송 없음", "계정 가입 없음", "분석 데이터 전송 없음"],
+};

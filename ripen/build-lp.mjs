@@ -40,8 +40,8 @@ export const LANGS = [
   ['bn', 'বাংলা', 'bn', 'bn_BD', 'bn', 'Noto+Sans+Bengali'],
 ].map(([code, name, hreflang, ogLocale, hl, font]) => ({code, name, hreflang, ogLocale, hl, font}));
 
-// アプリ（UI・ストア掲載・ストア画像・紹介動画）が対応している 12 言語。ほかの 8 言語は Web だけ訳す
-export const APP_LANGS = ['ja', 'en', 'zh', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'hi', 'ar'];
+// アプリ（UI・ストア掲載・ストア画像・紹介動画）は LP と同じ 20 言語
+export const APP_LANGS = LANGS.map(l => l.code);
 // 言語別の紹介動画（YouTube ID は spec/contract.md の動画 ID 表）。無い言語は近い言語 → 英語
 export const VIDEOS = {
   en: 'YWXSLB3oNIk', ja: 'ZQU_WGjQm_I', zh: 'IfsfJfg0vNo', ko: 'WPGNv3VMRiw', es: 'NbepPxeCQCQ', fr: 'ckaQ6bCZWyk',
@@ -59,7 +59,7 @@ export const HTML_KEYS = ['hero_h1', 'concept_h', 'problem_p', 'show1_h3', 'show
 const ALLOWED_TAG = /<(?!br>|span class="(accent|gold|highlight)">|\/span>)/;
 export const PP_HTML_KEYS = ['pp_s11_p'];
 export const TERMS_HTML_KEYS = ['tos_s2_p', 'tos_s8_p'];
-const FAQ_COUNT = 8, FEAT_COUNT = 9, SHOTS = ['store-image-1', 'store-image-2', 'store-image-3', 'store-image-4', 'store-image-5'];
+const FAQ_COUNT = 8, FEAT_COUNT = 9, SHOTS = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `store-image-${n}`);
 
 export const pageUrl = code => BASE_URL + (code === 'ja' ? '' : code + '/');
 export const outputPath = code => path.join(here, code === 'ja' ? 'index.html' : `${code}/index.html`);

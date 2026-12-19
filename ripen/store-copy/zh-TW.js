@@ -1,0 +1,26 @@
+// Ripen store image copy (繁體中文), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["zh-TW"] = {
+  tagline: "讓努力，開花結果。",
+  fgLine: "專注或背單字，換取滑手機的時間。",
+  h1: "滑手機的時間，\n<em>用努力來換。</em>",
+  s1: "完成一次專注或一組英文單字，就能獲得使用封鎖 App 的時間。",
+  h2: "每一次專注，\n<em>都有回報。</em>",
+  s2: "專注滿 25 分鐘，獎勵 5 分鐘。離開鏡頭，計時就會暫停。",
+  onDevice: "臉部偵測只在本機",
+  h3: "背單字，\n<em>也能換時間。</em>",
+  s3: "答對 10 題獎勵 5 分鐘。CEFR A1–C2 超過一萬個單字，還有多益與商用英文。",
+  words: "1 萬+ 單字",
+  h4: "時間用完，\nApp <em>就打不開。</em>",
+  s4: "在專注時段內，被封鎖的 App 只能用你賺到的時間。用完了，就再專注或背單字。",
+  h5: "每個時段，\n<em>規則不同。</em>",
+  s5: "在每週格狀表上畫出時段，早上、工作、晚上各有規則，時段外不受限制。",
+  freeOutside: "時段外不受限制",
+  h6: "累積的成果，\n<em>一目瞭然。</em>",
+  s6: "今日專注、連續天數、最容易專注的時段，近 30 天紀錄一眼看清。",
+  h7: "替一時的衝動，\n<em>上一道鎖。</em>",
+  s7: "開啟設定鎖定後，想改規則必須先預約解鎖，再等 1–30 天。",
+  h8: "紀錄與臉部偵測，\n<em>都只在這支手機裡。</em>",
+  s8: "鏡頭只用來確認你在座位上，影像絕不儲存，也不上傳。",
+  privacy: ["臉部偵測在本機完成", "不儲存、不上傳影像", "不需註冊帳號", "不傳送分析資料"],
+};

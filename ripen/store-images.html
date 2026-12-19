@@ -1,561 +1,223 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <title>Ripen Store Images</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;700;800;900&family=Noto+Sans+Arabic:wght@400;500;700;800;900&display=swap">
+<!--
+  Ripen（Android）の Google Play 掲載画像。render-store-images.mjs が要素ごとにスクショして書き出す:
+    #fg → images/store/<lang>/store-image-feature.png（1024×500）
+    #p1–#p8 → images/store/<lang>/store-image-1..8.png（携帯電話 1080×1920）
+    #yt → images/promo/thumb-<lang>.jpg（紹介動画のサムネイル 1280×720）
+  ?lang=xx（store-assets.json の languages。en が既定）。
+  画面の中の言葉はアプリから（store-images-app-strings.js、store-images-strings.mjs で生成）、宣伝文は store-copy/<lang>.js。
+  画面パーツと見た目は store-art.js / store-art.css。色は lib/core/theme.dart の夜の庭（既定のダーク）。
+  8枚: 1 報酬ループ（集中・単語 → ごほうび → アプリが開く、完走画面）／2 集中タイマーで稼ぐ（カメラ在席・+5分）／
+  3 単語で稼ぐ（10問で+5分・デッキ）／4 ブロック画面（使える時間 0・単語で +5分）／5 時間帯ごとのルール（週間グリッド）／
+  6 積み上げ（現在の状況・推移・連続日数）／7 設定ロック／8 プライバシー（端末内）。
+  数字はアプリの既定値（集中 25 分・単語 10 問 → 5 分・6 回）。料金・「無料」・順位は書かない。
+-->
+<script>
+  window.LANG = new URLSearchParams(location.search).get('lang') || 'en';
+  // Headline and UI faces per script; Inter covers Latin, Cyrillic and Vietnamese.
+  const NOTO = { ja: 'Noto Sans JP', zh: 'Noto Sans SC', 'zh-TW': 'Noto Sans TC', ko: 'Noto Sans KR', ar: 'Noto Sans Arabic',
+    hi: 'Noto Sans Devanagari', th: 'Noto Sans Thai', bn: 'Noto Sans Bengali' }[LANG];
+  const fams = ['Inter:wght@400;500;600;700;800;900', 'Roboto:wght@400;500;700'].concat(NOTO ? [NOTO.replace(/ /g, '+') + ':wght@400;500;700;800;900'] : []);
+  document.write(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fams.map(f => 'family=' + f).join('&')}&display=block">`);
+  document.write(`<style>:root{--head:'Inter',${NOTO ? `'${NOTO}',` : ''}sans-serif;--uiFont:${NOTO ? `'${NOTO}'` : 'Roboto'}}</style>`);
+  document.write(`<script src="store-copy/${LANG}.js"><\/script>`);
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined&display=block">
+<link rel="stylesheet" href="store-art.css">
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { background:#2a2a2a; font-family:'Inter','Noto Sans JP',sans-serif; }
-
-/*
-  ── Ripen design tokens (昼の庭 / theme.dart light()・colors.xml) ──
-  light bg          : #F4F7EE   surface: #FFFFFF   container: #ECF1E6
-  leaf green (deep) : #1E8A47 (primary, onPrimary=白)   leaf green: #34C759
-  harvest gold deep : #C08A12   gold: #FFD60A   fruit orange: #FF9F0A
-  blossom pink      : #F9C9D8 / deep #F2A9C0
-  accents (light)   : success #1E8A47  warning #C25E00  info #1A73E8  teal #00897B
-  text (ink)        : #13241A / 72% / 55% / 40%
-*/
-:root {
-  /* phone-interior tokens = ライトモード「昼の庭」（theme.dart light() 準拠）
-     bg #F4F7EE / surface #FFFFFF / container #ECF1E6
-     primary #1E8A47 (onPrimary 白) / gold #C08A12 / warning #C25E00 / info #1A73E8 */
-  --night:#F4F7EE; --soil:#ECF1E6; --sf:#FFFFFF; --sf2:#ECF1E6; --sf3:#E3EBDC;
-  --green:#1E8A47; --greenD:#1E8A47; --greenA:#1E8A47;
-  --gold:#C08A12; --amber:#C08A12;
-  --coral:#FF9F8E; --lav:#8E6BC9;
-  --teal:#00897B; --blue:#1A73E8; --orange:#C25E00;
-  --t1:#13241A; --t2:rgba(19,36,26,0.72); --t3:rgba(19,36,26,0.55); --t4:rgba(19,36,26,0.40);
-  --line:rgba(19,36,26,0.10);
-  /* light canvas / panel tokens（背景・左パネルのライト化用） */
-  --green-ink:#0C7A35;        /* 白地で可読な濃いグリーン */
-  --gold-ink:#B26B00;         /* 白地で可読な濃いゴールド */
-  --ink:#13241A;              /* 見出し（濃い緑黒） */
-  --ink2:rgba(19,36,26,0.66); /* 本文 */
-  --ink3:rgba(19,36,26,0.45); /* 補足 */
-  --cline:rgba(20,45,28,0.14);/* ライト背景の罫線 */
-}
-
-/* ── Store image canvas ── */
-.si { width:1024px; height:500px; position:relative; overflow:hidden; margin:0 auto 40px; background:#FBFCF9; }
-.bg { position:absolute; inset:0; background:
-  radial-gradient(120% 80% at 78% 8%, rgba(255,196,0,0.14) 0%, transparent 55%),
-  radial-gradient(90% 70% at 12% 105%, rgba(22,163,74,0.12) 0%, transparent 60%),
-  linear-gradient(165deg, #FBFCF9 0%, #F1F6EE 55%, #E9F3E4 100%); }
-.soilcurve { position:absolute; left:-20px; right:-20px; bottom:-40px; height:180px;
-  background:radial-gradient(120% 100% at 50% 100%, rgba(22,163,74,0.12) 0%, rgba(22,163,74,0) 70%); }
-.star { display:none; }
-
-/* ── Left problem → solution panel ── */
-.panel { position:absolute; left:0; top:0; bottom:0; width:494px;
-  display:flex; flex-direction:column; justify-content:center; padding:0 54px; z-index:2; }
-.p-emoji { font-size:50px; line-height:1; margin-bottom:14px; }
-.p-title { font-size:35px; font-weight:900; color:var(--ink); line-height:1.18; letter-spacing:-0.5px; margin-bottom:12px; }
-.p-sub   { font-size:14px; color:var(--ink3); line-height:1.7; margin-bottom:22px; }
-.dvr { display:flex; align-items:center; gap:10px; margin-bottom:20px; }
-.dvr-l { flex:1; height:1px; background:var(--cline); }
-.dvr-p { display:inline-flex; align-items:center; gap:6px; background:rgba(22,163,74,0.12); color:var(--green-ink);
-  font-size:11px; font-weight:800; padding:5px 14px; border-radius:20px; white-space:nowrap; letter-spacing:0.4px;
-  border:1px solid rgba(22,163,74,0.30); text-transform:uppercase; }
-.dvr-p .lf { width:13px; height:13px; }
-.s-title { font-size:27px; font-weight:800; color:var(--green-ink); line-height:1.28; margin-bottom:8px; }
-.s-title .gold { color:var(--gold-ink); }
-.s-sub   { font-size:13.5px; color:var(--ink2); line-height:1.7; }
-
-/* ── Phone frame (黒ベゼル＋ライト画面) ── */
-.ph { position:absolute; background:#0A0A0A; border-radius:34px; overflow:hidden;
-  box-shadow:0 24px 56px rgba(19,36,26,0.30), 0 0 0 1.5px rgba(19,36,26,0.10), inset 0 0 0 6px #000;
-  display:flex; flex-direction:column; }
-.ph-bg { position:absolute; inset:6px; border-radius:28px; background:
-  radial-gradient(90% 55% at 50% 0%, rgba(30,138,71,0.07), transparent 60%),
-  linear-gradient(180deg,#F8FBF3 0%, #F4F7EE 100%); }
-.scr { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; min-height:0; }
-
-/* Top app bar */
-.tab { padding:14px 16px 10px; display:flex; align-items:center; gap:9px; flex-shrink:0; }
-.tab-logo { width:24px; height:24px; flex-shrink:0; }
-.tab-name { font-size:16px; font-weight:800; color:var(--t1); flex:1; letter-spacing:0.2px; }
-.tab-ico { width:20px; height:20px; flex-shrink:0; opacity:0.6; }
-.tab-ico path { fill:#13241A; }
-
-/* status card mini tiles（昼＝白カード＋新緑の柔らかい影） */
-.card { background:var(--sf); border-radius:20px; padding:13px 15px 15px;
-  border:1px solid rgba(30,138,71,0.06); box-shadow:0 5px 16px rgba(30,138,71,0.12); }
-.card-h { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--t2); margin-bottom:12px; }
-.card-h .lf { width:15px; height:15px; }
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px 12px; }
-.mini { display:flex; align-items:center; gap:9px; }
-.mini .mi { width:21px; height:21px; flex-shrink:0; }
-.mini .mt { min-width:0; }
-.mini .mv { font-size:17px; font-weight:800; color:var(--t1); line-height:1.1; white-space:nowrap; }
-.mini .ml { font-size:10.5px; color:var(--t3); margin-top:2px; white-space:nowrap; }
-
-/* chips / buttons */
-.btn { border-radius:16px; padding:13px; text-align:center; font-size:14px; font-weight:700; }
-.btn-fill { background:var(--green); color:#FFFFFF; }
-.chip { display:inline-flex; align-items:center; gap:6px; background:var(--sf2); border-radius:999px;
-  padding:6px 13px; font-size:12px; font-weight:700; color:var(--greenA); }
-.chip .lf { width:14px; height:14px; }
-
-.txt-link { text-align:center; font-size:12px; color:var(--t4); }
-
-/* ── 言語別の微調整（長い言語の見出しを少し縮める） ── */
-html[lang="de"] .p-title, html[lang="ru"] .p-title { font-size:31px; }
-html[lang="fr"] .p-title, html[lang="es"] .p-title, html[lang="pt"] .p-title, html[lang="it"] .p-title { font-size:32px; }
-html[lang="de"] .s-title, html[lang="ru"] .s-title, html[lang="fr"] .s-title { font-size:24px; }
-html[lang="es"] .s-title, html[lang="pt"] .s-title, html[lang="it"] .s-title { font-size:25px; }
-html[lang="hi"] .p-title { line-height:1.32; }
-html[lang="ar"] .p-title { line-height:1.3; }
+  .shot { font-family: var(--head); }
+  :lang(ja) .cap p, :lang(ja) .float { word-break: auto-phrase; }
+  .cap p { text-wrap: balance; }
+  .brandrow { display: flex; align-items: center; gap: 18px; }
+  .brandrow b { font-family: 'Inter', sans-serif; font-weight: 800; letter-spacing: -.03em; }
+  .apps { display: flex; gap: 16px; margin-top: 22px; }
+  .app { position: relative; width: 96px; height: 96px; border-radius: 28px; display: grid; place-items: center; color: #fff; }
+  .app .material-icons { font-size: 54px; }
+  .app .lk { position: absolute; right: -10px; bottom: -10px; width: 46px; height: 46px; border-radius: 50%; background: #111; border: 3px solid #2a2f2b; display: grid; place-items: center; }
+  .app .lk .material-icons { font-size: 26px; }
+  .decks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; row-gap: 0; margin-top: 10px; }
+  .decks div { display: flex; align-items: center; gap: 12px; font-size: 27px; font-weight: 600; line-height: 1.3; padding: 4px 0; white-space: nowrap; min-width: 0; }
+  .decks span:last-child { display: block; }
+  .sm .eq .lhs { font-size: 54px; } .sm .eq .big { font-size: 84px; } .sm .eq .material-icons { font-size: 46px; }
+  .deckcard .ico { width: 62px; height: 62px; border-radius: 20px; }
+  .deckcard .ico .material-icons { font-size: 38px; }
+  .checks div { display: flex; align-items: center; gap: 26px; font-size: 44px; font-weight: 700; padding: 30px 6px; white-space: nowrap; }
+  .checks div + div { border-top: 2px solid rgba(255,255,255,.08); }
+  .checks .material-icons { font-size: 54px; color: var(--primary); }
+  .bigcam { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%; }
 </style>
 </head>
 <body>
-
-<!-- Reusable brand mark（ic_launcher_foreground と同じ造形：枝＋桜の花＋熟した実） -->
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <radialGradient id="fruitG" gradientUnits="userSpaceOnUse" cx="66.5" cy="56.5" r="21.7">
-      <stop offset="0" stop-color="#FFD60A"/>
-      <stop offset="1" stop-color="#FF9F0A"/>
-    </radialGradient>
-  </defs>
-  <symbol id="sprout" viewBox="0 0 108 108">
-    <g transform="translate(54,54) scale(1.42) translate(-57.5,-52.9)">
-      <path d="M40,84 C43,70 46,56 56.5,41.5" fill="none" stroke="#2E9E4F" stroke-width="6" stroke-linecap="round"/>
-      <path d="M44,72.5 C45.3,69.25 38.36,64.86 29,66.5 C34.64,74.14 42.7,75.75 44,72.5 Z" fill="#34C759"/>
-      <path d="M49,57 C56,53 63,49 69.5,49.5" fill="none" stroke="#2E9E4F" stroke-width="4" stroke-linecap="round"/>
-      <path d="M70,48.5 C71.63,50.95 76.83,48.99 79,42.5 C72.17,42.01 68.37,46.05 70,48.5 Z" fill="#34C759"/>
-      <circle cx="70.5" cy="61.5" r="14" fill="url(#fruitG)"/>
-      <path d="M63.3,56.3 C61.9,59.3 62.3,63.1 64.3,65.5 C61.1,63.5 60.3,58.7 63.3,56.3 Z" fill="rgba(19,36,26,0.55)"/>
-      <path d="M56.5,33 C51.1,30.25 52.61,21.78 56.5,22 C60.39,21.78 61.9,30.25 56.5,33 Z" fill="#F9C9D8"/>
-      <path d="M58.88,34.73 C59.82,28.74 68.35,27.56 69.34,31.33 C70.75,34.96 63.16,39.01 58.88,34.73 Z" fill="#F9C9D8"/>
-      <path d="M57.97,37.52 C63.95,36.57 67.71,44.31 64.44,46.42 C61.42,48.89 55.22,42.92 57.97,37.52 Z" fill="#F9C9D8"/>
-      <path d="M55.03,37.52 C57.78,42.92 51.58,48.89 48.56,46.42 C45.29,44.31 49.05,36.57 55.03,37.52 Z" fill="#F9C9D8"/>
-      <path d="M54.12,34.73 C49.84,39.01 42.25,34.96 43.66,31.33 C44.65,27.56 53.18,28.74 54.12,34.73 Z" fill="#F9C9D8"/>
-      <circle cx="56.5" cy="35.5" r="4" fill="#FFD60A"/>
-      <path d="M80,33.5 C83.02,31.16 87.51,34.3 86.34,36.46 C85.44,38.74 80.15,37.32 80,33.5 Z" fill="#F2A9C0"/>
-    </g>
-  </symbol>
-  <symbol id="leaf1" viewBox="0 0 24 24">
-    <path d="M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C21 14.5 22 3 22 3S10.5 4 6.05 8.05z"/>
-  </symbol>
-</svg>
-
-
-<!-- ═══════════════════════════════════════════════════
-     FEATURE GRAPHIC 1024x500 — brand
-════════════════════════════════════════════════════════ -->
-<div class="si" id="img-feature">
-  <div class="bg"></div>
-  <div class="soilcurve"></div>
-  <div class="star" style="left:80px;top:70px;width:3px;height:3px;opacity:.5"></div>
-  <div class="star" style="left:150px;top:130px;width:2px;height:2px;opacity:.35"></div>
-  <div class="star" style="left:60px;top:200px;width:2px;height:2px;opacity:.3"></div>
-  <div class="star" style="left:430px;top:60px;width:2px;height:2px;opacity:.3"></div>
-
-  <!-- LEFT brand -->
-  <div style="position:absolute;left:64px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;z-index:2;">
-    <div style="display:flex;align-items:center;gap:18px;margin-bottom:26px;">
-      <div style="width:92px;height:92px;border-radius:24px;position:relative;overflow:hidden;
-        background:#FFFFFF;box-shadow:0 10px 28px rgba(30,138,71,.22),0 0 0 1px rgba(30,138,71,.10);">
-        <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;
-          filter:drop-shadow(0 2px 4px rgba(19,36,26,.14));">
-          <svg width="78" height="78"><use href="#sprout"/></svg>
-        </div>
-      </div>
-      <div>
-        <div style="font-size:62px;font-weight:900;color:var(--ink);letter-spacing:-1px;line-height:1;">Ripen</div>
-        <div style="font-size:20px;font-weight:700;color:var(--green-ink);margin-top:6px;letter-spacing:0.5px;" data-i18n="ft_tagline">Let your effort ripen.</div>
-      </div>
-    </div>
-    <div style="font-size:32px;font-weight:800;color:var(--ink);line-height:1.35;letter-spacing:-0.5px;">
-      <span data-i18n="ft_head1">Focus more,</span><br><span style="color:var(--gold-ink);" data-i18n="ft_head2">harvest more free time.</span>
-    </div>
-    <div style="font-size:15px;color:var(--ink2);line-height:1.8;margin-top:16px;max-width:440px;" data-i18n="ft_body">
-      Willpower-only app blockers don't last. Ripen lets you "harvest" time on social
-      &amp; video apps by stacking focus — a reward loop that actually sticks.
-    </div>
-    <div style="display:flex;gap:10px;margin-top:22px;">
-      <span class="dvr-p" data-i18n="ft_chip1">On-device face check</span>
-      <span class="dvr-p" data-i18n="ft_chip2">Per-window rules</span>
-      <span class="dvr-p" style="color:var(--gold-ink);border-color:rgba(178,107,0,.32);background:rgba(255,196,0,.14);" data-i18n="ft_chip3">Free · Android</span>
-    </div>
-  </div>
-
-  <!-- RIGHT phone: focus ring -->
-  <div class="ph" style="width:300px;height:556px;right:62px;top:-28px;transform:rotate(4deg);">
-    <div class="ph-bg"></div>
-    <div class="scr">
-      <div class="tab"><svg class="tab-logo"><use href="#sprout"/></svg><span class="tab-name" data-i18n="tab_focus">Focus</span>
-        <svg class="tab-ico" viewBox="0 0 24 24"><path d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h-1.5c-.41-4.41-4.12-7.86-8.63-7.86h-.32l1.43 1.43-.71.71L9.45 2.49 12.2-.26l.71.71L11.48 2.2c4.99.16 9.01 4.15 9.27 9.14M2.05 11h-1.5C.91 6.78 4.4 3.36 8.55 3.04L7.12 1.61l.71-.71L10.55 3.51 7.83 6.23l-.71-.71L8.56 4.07C4.78 4.39 1.91 7.4 1.55 11h.5z"/></svg>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 22px 18px;">
-        <div style="position:relative;width:200px;height:200px;margin:14px 0 4px;">
-          <svg width="200" height="200" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(19,36,26,0.10)" stroke-width="14"/>
-            <circle cx="100" cy="100" r="86" fill="none" stroke="#1E8A47" stroke-width="14" stroke-linecap="round"
-              stroke-dasharray="378 541" transform="rotate(-90 100 100)"/>
-          </svg>
-          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-            <div style="font-size:13px;color:var(--t3);" data-i18n="left">Left</div>
-            <div style="font-size:42px;font-weight:800;color:var(--t1);line-height:1.05;letter-spacing:1px;">17:20</div>
-            <div style="font-size:11.5px;color:var(--t2);margin-top:4px;" data-i18n="timer_sub">Focused 8m / Goal 25m</div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:8px;">
-          <span style="width:9px;height:9px;border-radius:50%;background:var(--greenA);"></span>
-          <span style="font-size:12.5px;color:var(--greenA);" data-i18n="present">Present — counting</span>
-        </div>
-        <div class="chip" style="margin-top:14px;"><svg class="lf"><use href="#leaf1"/></svg><span data-i18n="chip_finish">+5 min on finish</span></div>
-        <div style="flex:1"></div>
-        <div class="btn btn-fill" style="width:100%;" data-i18n="pause">⏸ Pause</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════
-     IMG 1  mindless scrolling → focus to harvest free time
-════════════════════════════════════════════════════════ -->
-<div class="si" id="img1">
-  <div class="bg"></div><div class="soilcurve"></div>
-  <div class="star" style="left:70px;top:60px;width:3px;height:3px;opacity:.45"></div>
-  <div class="star" style="left:140px;top:120px;width:2px;height:2px;opacity:.3"></div>
-
-  <div class="panel">
-    <div class="p-emoji">🌀</div>
-    <div class="p-title" data-i18n="i1_t">An hour gone,<br>mindlessly scrolling.</div>
-    <div class="p-sub" data-i18n="i1_s">"Just a peek" turns into forever.<br>Willpower alone won't break the loop.</div>
-    <div class="dvr"><div class="dvr-l"></div><div class="dvr-p"><svg class="lf"><use href="#sprout"/></svg><span data-i18n="with_ripen">With Ripen</span></div><div class="dvr-l"></div></div>
-    <div class="s-title"><span data-i18n="i1_h1">Focus more,</span><br><span class="gold" data-i18n="i1_h2">harvest free time.</span></div>
-    <div class="s-sub" data-i18n="i1_b">The front camera confirms you're present while the<br>timer counts down. Finish a session to harvest time.</div>
-  </div>
-
-  <!-- Phone: focus running -->
-  <div class="ph" style="width:372px;height:480px;right:30px;top:10px;">
-    <div class="ph-bg"></div>
-    <div class="scr">
-      <div class="tab"><svg class="tab-logo"><use href="#sprout"/></svg><span class="tab-name" data-i18n="tab_focus">Focus</span>
-        <svg class="tab-ico" viewBox="0 0 24 24"><path d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h-1.5c-.41-4.41-4.12-7.86-8.63-7.86h-.32l1.43 1.43-.71.71L9.45 2.49 12.2-.26l.71.71L11.48 2.2c4.99.16 9.01 4.15 9.27 9.14M2.05 11h-1.5C.91 6.78 4.4 3.36 8.55 3.04L7.12 1.61l.71-.71L10.55 3.51 7.83 6.23l-.71-.71L8.56 4.07C4.78 4.39 1.91 7.4 1.55 11h.5z"/></svg>
-      </div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 26px 20px;">
-        <!-- camera circle -->
-        <div style="width:84px;height:84px;border-radius:50%;border:3px solid var(--greenA);padding:3px;margin-top:6px;">
-          <div style="width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;
-            background:radial-gradient(60% 55% at 50% 38%, #3a3f4a 0%, #20242c 60%, #14171d 100%);">
-            <svg viewBox="0 0 24 24" width="100%" height="100%" style="opacity:.5"><path fill="#aeb6c2" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:9px;">
-          <span style="width:9px;height:9px;border-radius:50%;background:var(--greenA);"></span>
-          <span style="font-size:12.5px;color:var(--greenA);" data-i18n="present">Present — counting</span>
-        </div>
-        <!-- progress ring -->
-        <div style="position:relative;width:210px;height:210px;margin:14px 0 8px;">
-          <svg width="210" height="210" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(19,36,26,0.10)" stroke-width="14"/>
-            <circle cx="100" cy="100" r="86" fill="none" stroke="#1E8A47" stroke-width="14" stroke-linecap="round"
-              stroke-dasharray="367 541" transform="rotate(-90 100 100)"/>
-          </svg>
-          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-            <div style="font-size:13px;color:var(--t3);" data-i18n="left">Left</div>
-            <div style="font-size:44px;font-weight:800;color:var(--t1);line-height:1.05;letter-spacing:1px;">17:20</div>
-            <div style="font-size:12px;color:var(--t2);margin-top:4px;" data-i18n="timer_sub">Focused 8m / Goal 25m</div>
-          </div>
-        </div>
-        <div class="chip"><svg class="lf"><use href="#leaf1"/></svg><span data-i18n="chip_finish">+5 min on finish</span></div>
-        <div style="flex:1"></div>
-        <div class="btn btn-fill" style="width:100%;" data-i18n="pause">⏸ Pause</div>
-        <div class="txt-link" style="margin-top:11px;" data-i18n="stop_reset">Stop &amp; reset</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════
-     IMG 2  hard blocks don't stick → rewards keep you going
-════════════════════════════════════════════════════════ -->
-<div class="si" id="img2">
-  <div class="bg"></div><div class="soilcurve"></div>
-  <div class="star" style="left:90px;top:80px;width:2px;height:2px;opacity:.4"></div>
-
-  <div class="panel">
-    <div class="p-emoji">🚫</div>
-    <div class="p-title" data-i18n="i2_t">Hard blocks<br>never stick.</div>
-    <div class="p-sub" data-i18n="i2_s">Plain app bans backfire — stress makes you turn<br>them off. Pure willpower has its limits.</div>
-    <div class="dvr"><div class="dvr-l"></div><div class="dvr-p"><svg class="lf"><use href="#sprout"/></svg><span data-i18n="with_ripen">With Ripen</span></div><div class="dvr-l"></div></div>
-    <div class="s-title"><span data-i18n="i2_h1">Not willpower —</span><br><span class="gold" data-i18n="i2_h2">rewards.</span></div>
-    <div class="s-sub" data-i18n="i2_b">See the free time you've earned at a glance.<br>That growing sense of progress keeps you going.</div>
-  </div>
-
-  <!-- Phone: dashboard -->
-  <div class="ph" style="width:372px;height:480px;right:30px;top:10px;">
-    <div class="ph-bg"></div>
-    <div class="scr">
-      <div class="tab"><svg class="tab-logo"><use href="#sprout"/></svg><span class="tab-name" data-i18n="tab_dash">Dashboard</span></div>
-      <div style="flex:1;padding:4px 14px 14px;display:flex;flex-direction:column;gap:12px;overflow:hidden;">
-        <!-- status card -->
-        <div class="card">
-          <div class="card-h"><svg class="lf" viewBox="0 0 24 24"><path fill="#1E8A47" d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg><span data-i18n="cur_status">Current status</span></div>
-          <div class="grid2">
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#C08A12" d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6z"/></svg>
-              <div class="mt"><div class="mv" style="color:var(--amber)" data-i18n="usable_v">18 min</div><div class="ml" data-i18n="usable_l">Usable time</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#1E8A47" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
-              <div class="mt"><div class="mv" data-i18n="focus_v">92 min</div><div class="ml" data-i18n="focus_l">Focus today</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><use href="#leaf1" fill="#1E8A47"/></svg>
-              <div class="mt"><div class="mv" style="color:var(--greenA)" data-i18n="earned_v">30 min</div><div class="ml" data-i18n="earned_l">Earned today</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#00897B" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg>
-              <div class="mt"><div class="mv" data-i18n="done_v">6</div><div class="ml" data-i18n="done_l">Done today</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#1A73E8" d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
-              <div class="mt"><div class="mv" style="font-size:15px;" data-i18n="win_v">2/6 left</div><div class="ml" data-i18n="win_l">This window</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#C25E00" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg>
-              <div class="mt"><div class="mv" style="color:var(--orange)" data-i18n="streak_v">14 days</div><div class="ml" data-i18n="streak_l">Streak</div></div></div>
-          </div>
-        </div>
-        <!-- weekly chart -->
-        <div class="card" style="flex:1;display:flex;flex-direction:column;">
-          <div class="card-h"><svg class="lf" viewBox="0 0 24 24"><path fill="#1E8A47" d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg><span data-i18n="week_title">Focus this week</span></div>
-          <div class="weekbars" style="flex:1;display:flex;align-items:flex-end;gap:9px;padding:4px 2px 0;">
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;"><div style="width:100%;height:48px;background:linear-gradient(180deg,#2FA45B,#1E8A47);border-radius:5px;"></div><span class="wd" style="font-size:9px;color:var(--t4)">M</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;"><div style="width:100%;height:70px;background:linear-gradient(180deg,#2FA45B,#1E8A47);border-radius:5px;"></div><span class="wd" style="font-size:9px;color:var(--t4)">T</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;"><div style="width:100%;height:38px;background:linear-gradient(180deg,#2FA45B,#1E8A47);border-radius:5px;"></div><span class="wd" style="font-size:9px;color:var(--t4)">W</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;"><div style="width:100%;height:84px;background:linear-gradient(180deg,#2FA45B,#1E8A47);border-radius:5px;"></div><span class="wd" style="font-size:9px;color:var(--t4)">T</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;"><div style="width:100%;height:62px;background:linear-gradient(180deg,#2FA45B,#1E8A47);border-radius:5px;"></div><span class="wd" style="font-size:9px;color:var(--t4)">F</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;"><div style="width:100%;height:96px;background:linear-gradient(180deg,#34C759,#1E8A47);border-radius:5px;box-shadow:0 0 12px rgba(30,138,71,.35);"></div><span class="wd" style="font-size:9px;color:var(--greenA)">S</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;"><div style="width:100%;height:54px;background:linear-gradient(180deg,#2FA45B,#1E8A47);border-radius:5px;"></div><span class="wd" style="font-size:9px;color:var(--t4)">S</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════
-     IMG 3  when to focus? → your rules, per time of day (24h dial)
-════════════════════════════════════════════════════════ -->
-<div class="si" id="img3">
-  <div class="bg"></div><div class="soilcurve"></div>
-
-  <div class="panel">
-    <div class="p-emoji">🕒</div>
-    <div class="p-title" data-i18n="i3_t">When should<br>I focus?</div>
-    <div class="p-sub" data-i18n="i3_s">Mornings, noon, nights — your rhythm shifts.<br>One single setting never fits them all.</div>
-    <div class="dvr"><div class="dvr-l"></div><div class="dvr-p"><svg class="lf"><use href="#sprout"/></svg><span data-i18n="with_ripen">With Ripen</span></div><div class="dvr-l"></div></div>
-    <div class="s-title"><span data-i18n="i3_h1">Your rules,</span><br><span class="gold" data-i18n="i3_h2">per time of day.</span></div>
-    <div class="s-sub" data-i18n="i3_b">Just drag on the 24-hour dial. Set a focus goal,<br>usable minutes, rounds &amp; blocked apps per window.</div>
-  </div>
-
-  <!-- Phone: time block settings -->
-  <div class="ph" style="width:372px;height:480px;right:30px;top:10px;">
-    <div class="ph-bg"></div>
-    <div class="scr">
-      <div class="tab"><svg class="tab-logo"><use href="#sprout"/></svg><span class="tab-name" data-i18n="tab_windows">Focus windows</span>
-        <svg class="tab-ico" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
-      </div>
-      <div style="flex:1;padding:8px 18px 16px;display:flex;flex-direction:column;align-items:center;">
-        <!-- weekly schedule grid (列=月〜日 × 縦=24h、色帯=時間帯ブロック) = 実装(WeekScheduleGrid) 準拠 -->
-        <div style="width:100%;margin-top:4px;">
-          <svg viewBox="0 0 336 208" width="100%" style="display:block;">
-            <!-- today column bg (Wed) -->
-            <rect x="111" y="16" width="45" height="192" fill="rgba(30,138,71,0.07)"/>
-            <!-- grid lines -->
-            <g stroke="rgba(19,36,26,0.11)" stroke-width="1">
-              <line x1="21" y1="16" x2="336" y2="16"/><line x1="21" y1="64" x2="336" y2="64"/>
-              <line x1="21" y1="112" x2="336" y2="112"/><line x1="21" y1="160" x2="336" y2="160"/>
-              <line x1="21" y1="208" x2="336" y2="208"/>
-              <line x1="21" y1="16" x2="21" y2="208"/><line x1="66" y1="16" x2="66" y2="208"/>
-              <line x1="111" y1="16" x2="111" y2="208"/><line x1="156" y1="16" x2="156" y2="208"/>
-              <line x1="201" y1="16" x2="201" y2="208"/><line x1="246" y1="16" x2="246" y2="208"/>
-              <line x1="291" y1="16" x2="291" y2="208"/><line x1="336" y1="16" x2="336" y2="208"/>
-            </g>
-            <!-- hour labels -->
-            <g fill="rgba(19,36,26,0.50)" font-size="9" font-family="Inter" text-anchor="end">
-              <text x="17" y="19">0</text><text x="17" y="67">6</text><text x="17" y="115">12</text>
-              <text x="17" y="163">18</text><text x="17" y="206">24</text>
-            </g>
-            <!-- weekday labels (JS が wd で差し替え。水曜=今日を強調) -->
-            <g fill="rgba(19,36,26,0.54)" font-size="10" font-family="Inter" text-anchor="middle">
-              <text class="gday" x="43.5" y="11">M</text><text class="gday" x="88.5" y="11">T</text>
-              <text class="gday" x="133.5" y="11" fill="#1E8A47" font-weight="bold">W</text>
-              <text class="gday" x="178.5" y="11">T</text><text class="gday" x="223.5" y="11">F</text>
-              <text class="gday" x="268.5" y="11">S</text><text class="gday" x="313.5" y="11">S</text>
-            </g>
-            <!-- Morning Focus 06:00–08:00 (amber, Mon–Fri) -->
-            <g fill="#FFCA28" fill-opacity="0.85">
-              <rect x="23" y="64" width="41" height="16" rx="2"/><rect x="68" y="64" width="41" height="16" rx="2"/>
-              <rect x="113" y="64" width="41" height="16" rx="2"/><rect x="158" y="64" width="41" height="16" rx="2"/>
-              <rect x="203" y="64" width="41" height="16" rx="2"/>
-            </g>
-            <!-- Lunch 12:00–13:00 (green, Sat–Sun) -->
-            <g fill="#66BB6A" fill-opacity="0.85">
-              <rect x="248" y="112" width="41" height="8" rx="2"/><rect x="293" y="112" width="41" height="8" rx="2"/>
-            </g>
-            <!-- Evening Study 21:00–23:00 (blue, Mon–Fri) -->
-            <g fill="#42A5F5" fill-opacity="0.85">
-              <rect x="23" y="184" width="41" height="16" rx="2"/><rect x="68" y="184" width="41" height="16" rx="2"/>
-              <rect x="113" y="184" width="41" height="16" rx="2"/><rect x="158" y="184" width="41" height="16" rx="2"/>
-              <rect x="203" y="184" width="41" height="16" rx="2"/>
-            </g>
-          </svg>
-        </div>
-        <!-- legend / block card -->
-        <div class="card" style="width:100%;margin-top:14px;padding:13px 15px;">
-          <div style="display:flex;align-items:center;gap:9px;">
-            <span style="width:11px;height:11px;border-radius:3px;background:#FFCA28;flex-shrink:0;"></span>
-            <div style="flex:1;">
-              <div style="font-size:14px;font-weight:700;color:var(--t1);"><span data-i18n="mor_name">Morning Focus</span>　<span data-i18n="mor_time">06:00–08:00</span></div>
-              <div style="font-size:11px;color:var(--t3);margin-top:2px;" data-i18n="mor_sub">Focus 25m → 5m · max 6 · 4 blocked</div>
-            </div>
-            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="rgba(19,36,26,0.4)" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>
-          </div>
-          <div style="height:1px;background:var(--line);margin:11px 0;"></div>
-          <div style="display:flex;gap:18px;">
-            <div style="display:flex;align-items:center;gap:7px;"><span style="width:11px;height:11px;border-radius:3px;background:#66BB6A;"></span><span style="font-size:11.5px;color:var(--t2)" data-i18n="lunch">Lunch</span></div>
-            <div style="display:flex;align-items:center;gap:7px;"><span style="width:11px;height:11px;border-radius:3px;background:#42A5F5;"></span><span style="font-size:11.5px;color:var(--t2)" data-i18n="evening">Evening Study</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════
-     IMG 4  you open it without thinking → it locks gently at zero
-════════════════════════════════════════════════════════ -->
-<div class="si" id="img4">
-  <div class="bg"></div><div class="soilcurve"></div>
-
-  <div class="panel">
-    <div class="p-emoji">📵</div>
-    <div class="p-title" data-i18n="i4_t">You open it<br>without thinking.</div>
-    <div class="p-sub" data-i18n="i4_s">Even at zero free time, your thumb taps the app.<br>If you can't stop there, nothing changes.</div>
-    <div class="dvr"><div class="dvr-l"></div><div class="dvr-p"><svg class="lf"><use href="#sprout"/></svg><span data-i18n="with_ripen">With Ripen</span></div><div class="dvr-l"></div></div>
-    <div class="s-title"><span data-i18n="i4_h1">At zero,</span><br><span class="gold" data-i18n="i4_h2">it locks gently.</span></div>
-    <div class="s-sub" data-i18n="i4_b">Spend your time in a window and target apps lock<br>automatically. Distractions lock during focus, too.</div>
-  </div>
-
-  <!-- Phone: block screen -->
-  <div class="ph" style="width:372px;height:480px;right:30px;top:10px;">
-    <div class="ph-bg"></div>
-    <div class="scr" style="background:linear-gradient(180deg,#F8FBF3 0%, #EAF3E2 100%);">
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 30px;text-align:center;">
-        <div style="width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-          background:radial-gradient(circle, rgba(52,199,89,0.12), transparent 70%);">
-          <div style="filter:drop-shadow(0 3px 8px rgba(19,36,26,.15));"><svg width="92" height="92"><use href="#sprout"/></svg></div>
-        </div>
-        <div style="font-size:23px;font-weight:800;color:var(--t1);margin-top:20px;letter-spacing:0.3px;" data-i18n="b_title">Time to focus</div>
-        <div style="font-size:13.5px;color:var(--t2);line-height:1.7;margin-top:12px;" data-i18n="b_body">
-          <span style="color:var(--t1);font-weight:700;">"Instagram"</span> is locked right now.<br>Focus to ripen some usable time.
-        </div>
-        <div style="display:inline-flex;align-items:center;gap:8px;margin-top:20px;
-          background:rgba(192,138,18,0.10);border:1px solid rgba(192,138,18,0.35);border-radius:999px;padding:8px 18px;">
-          <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#C08A12" d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6z"/></svg>
-          <span style="font-size:13px;font-weight:800;color:var(--gold);" data-i18n="b_chip">Usable time 0 min</span>
-        </div>
-        <div style="flex:0"></div>
-        <div class="btn btn-fill" style="width:100%;margin-top:26px;" data-i18n="b_btn">▶ Focus &amp; ripen</div>
-        <div class="txt-link" style="margin-top:12px;" data-i18n="b_home">Back to home</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ═══════════════════════════════════════════════════
-     IMG 5  a timer alone is easy to cheat → camera checks presence only, on-device
-════════════════════════════════════════════════════════ -->
-<div class="si" id="img5">
-  <div class="bg"></div><div class="soilcurve"></div>
-
-  <div class="panel">
-    <div class="p-emoji">⏳</div>
-    <div class="p-title" data-i18n="i5_t">A timer alone<br>is easy to cheat.</div>
-    <div class="p-sub" data-i18n="i5_s">Step away and it just keeps counting.<br>That’s not time you actually earned.</div>
-    <div class="dvr"><div class="dvr-l"></div><div class="dvr-p"><svg class="lf"><use href="#sprout"/></svg><span data-i18n="with_ripen">With Ripen</span></div><div class="dvr-l"></div></div>
-    <div class="s-title"><span data-i18n="i5_h1">“Pretending to focus”</span><br><span class="gold" data-i18n="i5_h2">doesn’t work here.</span></div>
-    <div class="s-sub" data-i18n="i5_b">Only “is someone there” — judged on your device.<br>No image is saved or sent. Camera access is optional.</div>
-  </div>
-
-  <!-- Phone: focus + privacy callouts -->
-  <div class="ph" style="width:372px;height:480px;right:30px;top:10px;">
-    <div class="ph-bg"></div>
-    <div class="scr">
-      <div class="tab"><svg class="tab-logo"><use href="#sprout"/></svg><span class="tab-name" data-i18n="tab_focus">Focus</span></div>
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 24px 18px;">
-        <div style="width:96px;height:96px;border-radius:50%;border:3px solid var(--greenA);padding:3px;margin-top:8px;">
-          <div style="width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;
-            background:radial-gradient(60% 55% at 50% 38%, #3a3f4a 0%, #20242c 60%, #14171d 100%);">
-            <svg viewBox="0 0 24 24" width="100%" height="100%" style="opacity:.5"><path fill="#aeb6c2" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-            <!-- face-detect bracket -->
-            <div style="position:absolute;left:26%;top:18%;width:48%;height:52%;border:2px solid #69F0AE;border-radius:8px;box-shadow:0 0 10px rgba(105,240,174,.5);"></div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:10px;">
-          <span style="width:9px;height:9px;border-radius:50%;background:var(--greenA);"></span>
-          <span style="font-size:12.5px;color:var(--greenA);" data-i18n="face_det">Face detected — judged on-device</span>
-        </div>
-        <!-- privacy callouts -->
-        <div style="width:100%;display:flex;flex-direction:column;gap:11px;margin-top:22px;">
-          <div style="display:flex;align-items:center;gap:12px;background:var(--sf);border-radius:14px;padding:13px 15px;">
-            <svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink:0"><path fill="#1E8A47" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-4-4 1.41-1.41L11 12.17l5.59-5.59L18 8z"/></svg>
-            <div><div style="font-size:13.5px;font-weight:700;color:var(--t1);" data-i18n="pc1_t">On-device processing</div><div style="font-size:11px;color:var(--t3);margin-top:1px;" data-i18n="pc1_s">Judged locally with Google ML Kit</div></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:12px;background:var(--sf);border-radius:14px;padding:13px 15px;">
-            <svg width="22" height="22" viewBox="0 0 24 24" style="flex-shrink:0"><path fill="#1E8A47" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-4-4 1.41-1.41L11 12.17l5.59-5.59L18 8z"/></svg>
-            <div><div style="font-size:13.5px;font-weight:700;color:var(--t1);" data-i18n="pc2_t">No image saved or sent</div><div style="font-size:11px;color:var(--t3);margin-top:1px;" data-i18n="pc2_s">Only "were you present" is logged</div></div>
-          </div>
-        </div>
-        <div style="flex:1"></div>
-        <div style="font-size:11px;color:var(--t4);text-align:center;" data-i18n="cam_note">Camera is used only to confirm presence</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="store-images-i18n.js"></script>
+<div id="stage"></div>
+<script src="store-images-app-strings.js"></script>
+<script src="store-art.js"></script>
 <script>
-(function () {
-  var params = new URLSearchParams(location.search);
-  var lang = params.get('lang') || 'en';
-  var dict = (window.STORE_I18N && window.STORE_I18N[lang]) || null;
-  if (!dict) return;                       // en = そのまま（既定HTML）
+document.documentElement.lang = LANG === 'zh-TW' ? 'zh-Hant' : LANG;
+const RTL = ['ar'].includes(LANG);
+if (RTL) document.documentElement.dir = 'rtl';
 
-  document.documentElement.setAttribute('lang', lang);
-  if (lang === 'ar') document.documentElement.setAttribute('dir', 'rtl');
+const PETALS = (list) => list.map(p => PETAL(...p)).join('');
+const cap = (n) => `<div class="cap"><h1>${C['h' + n]}</h1><p>${esc(C['s' + n])}</p></div>`;
+const shot = (n, cls, body, petals = [[60, 90, 34, 20], [980, 300, 26, -30], [900, 60, 20, 60, '#F2A9C0']]) =>
+  `<section class="shot phone ${cls}" id="p${n}">${PETALS(petals)}${body}</section>`;
+// A floating card: [x side, y] in canvas pixels; side 'l' or 'r' keeps it inside the canvas in both directions.
+const float = (side, x, y, cls, inner, style = '') => `<div class="float ${cls}" style="${side === 'l' ? 'left' : 'right'}:${x}px;top:${y}px;${style}">${inner}</div>`;
+const icoBox = (icon, color, bg) => `<span class="ico" style="background:${bg};color:${color}">${mi(icon)}</span>`;
+const goldCard = (k, n) => `<div class="k">${esc(k)}</div><div class="big gold-em em" style="margin-top:10px">${esc(plusMin(n))}</div>`;
+const APPS = [['forum', 'linear-gradient(135deg,#FF6CA8,#9B5CFF)', t('categorySocial')], ['play_arrow', 'linear-gradient(135deg,#FF5A4E,#C51F3A)', t('categoryVideo')],
+  ['sports_esports', 'linear-gradient(135deg,#4DA8FF,#3354FF)', t('categoryGames')]];
+const appTiles = (locked, style = '') => `<div class="apps" style="${style}">${APPS.map(([i, bg]) => `<span class="app" style="background:${bg}">${mi(i)}
+  <span class="lk">${mi(locked ? 'lock' : 'lock_open', `color:${locked ? 'var(--warning)' : 'var(--primary)'}`)}</span></span>`).join('')}</div>`;
+const LOOP = `<span class="step">${mi('center_focus_strong', 'background:rgba(52,199,89,.18);color:var(--primary)')}${esc(t('activityFocus'))} · ${esc(t('activityQuiz'))}</span>
+  <span class="arrow">${mi('east', 'font-size:44px')}</span>
+  <span class="step">${mi('savings', 'background:rgba(255,214,10,.16);color:var(--gold)')}${esc(t('onboardingFlowReward'))}</span>
+  <span class="arrow">${mi('east', 'font-size:44px')}</span>
+  <span class="step">${mi('lock_open', 'background:rgba(64,196,255,.16);color:var(--info)')}${esc(t('onboardingFlowUnlock'))}</span>`;
 
-  // フォントを言語に合わせる（CJK/Devanagari/Arabic を Inter より優先）
-  var famMap = {
-    ja: "'Inter','Noto Sans JP',sans-serif",
-    ko: "'Inter','Noto Sans KR',sans-serif",
-    zh: "'Inter','Noto Sans SC',sans-serif",
-    hi: "'Inter','Noto Sans Devanagari',sans-serif",
-    ar: "'Noto Sans Arabic','Inter',sans-serif"
-  };
-  if (famMap[lang]) document.body.style.fontFamily = famMap[lang];
+let html = '';
+// Floating cards sit where the phone shows nothing that matters: beside the app bar (top, y 650–840) or over the
+// bottom of the phone (y ≥ 1590), so the screen's own content stays readable in between.
+const eqCard = (lhs, n) => `<div class="eq"><span class="lhs">${esc(lhs)}</span>${mi('east')}<span class="big gold-em em">${esc(plusMin(n))}</span></div>`;
+const statCard = (icon, color, bg, k, v) => `<div class="row">${icoBox(icon, color, bg)}<div><div class="k">${esc(k)}</div><div class="big gold-em em" style="font-size:88px">${esc(v)}</div></div></div>`;
 
-  document.querySelectorAll('[data-i18n]').forEach(function (el) {
-    var k = el.getAttribute('data-i18n');
-    if (dict[k] != null) el.innerHTML = dict[k];
+// Feature graphic: the name, the tagline and one line on what it does; the finished focus and its +5 min on the right. No small print.
+html += `<section class="shot gold" id="fg">${PETALS([[40, 40, 22, 20], [560, 430, 18, -40]])}
+  <div class="fgl" style="position:absolute;left:60px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;gap:20px">
+    <div class="brandrow">${LOGO(104)}<b style="font-size:92px;line-height:1">${esc(t('appTitle'))}</b></div>
+    <div class="big fgt" style="font-size:52px;font-weight:800;line-height:1.2;white-space:nowrap"><span class="em gold-em">${esc(C.tagline)}</span></div>
+    <div class="fgs" style="font-size:30px;font-weight:600;color:var(--ink2);line-height:1.3;text-wrap:balance">${esc(C.fgLine)}</div>
+  </div>
+  ${device(focusDone(), { w: 330, top: 46, h: 760, left: 650 })}
+</section>`;
+
+// Video thumbnail: the hero's headline beside the finished focus.
+html += `<section class="shot gold" id="yt">${PETALS([[50, 40, 26, 20], [700, 640, 20, -40]])}
+  <div class="ytl" style="position:absolute;left:80px;top:0;bottom:0;width:700px;display:flex;flex-direction:column;justify-content:center;gap:30px">
+    <div class="brandrow">${LOGO(72)}<b style="font-size:56px">${esc(t('appTitle'))}</b></div>
+    <div class="cap" style="position:static;height:auto;align-items:flex-start;text-align:start;gap:0"><h1 style="font-size:104px">${C.h1}</h1></div>
+    <div class="float glow-gold ytsub" style="position:static;align-self:flex-start;padding:22px 36px;border-radius:36px">${eqCard(t('sliderMinutes', { min: FOCUS_MIN }), REWARD)}</div>
+  </div>
+  ${device(focusActive(), { w: 400, top: 56, h: 820, left: 820 })}
+</section>`;
+
+// 1 The loop: focus or words → usable time → the apps open.
+html += shot(1, 'gold', `<div class="cap" style="top:86px;height:570px;gap:26px">
+    <div class="brandrow">${LOGO(76)}<b style="font-size:58px">${esc(t('appTitle'))}</b></div>
+    <h1>${C.h1}</h1><p>${esc(C.s1)}</p></div>
+  <div class="loop" style="top:690px">${LOOP}</div>
+  ${device(focusDone(), { w: 720, top: 820 })}
+  <div class="float glow-green unlock" style="left:50%;transform:translateX(-50%);top:1690px;padding:28px 40px;white-space:nowrap">
+    <div class="row">${icoBox('lock_open', 'var(--primary)', 'rgba(52,199,89,.16)')}<div class="t">${esc(t('onboardingFlowUnlock'))}</div>${appTiles(false, 'margin:0 0 0 18px')}</div></div>`);
+
+// 2 Focus earns time: the front camera sees you, the ring fills, +5 min on finishing.
+html += shot(2, 'gold', `${cap(2)}
+  ${device(focusActive())}
+  ${float('r', 36, 850, 'glow-green ondev', `<div class="row">${icoBox('face', 'var(--success)', 'rgba(105,240,174,.14)')}<div class="t">${esc(C.onDevice)}</div></div>`, 'padding:24px 30px;max-width:390px')}
+  <div class="float glow-gold" style="left:50%;transform:translateX(-50%);top:1690px;padding:24px 40px">${eqCard(t('sliderMinutes', { min: FOCUS_MIN }), REWARD)}</div>`);
+
+// 3 Words earn time: 10 right → +5 min, from the built-in decks.
+html += shot(3, 'gold', `${cap(3)}
+  ${device(quiz(), { w: 680, top: 640 })}
+  ${float('r', 36, 594, 'glow-gold sm', eqCard(t('blockEditorQuizCardsValue', { count: CARDS }), REWARD), 'padding:12px 32px;border-radius:36px')}
+  <div class="float glow-green deckcard" style="left:36px;right:36px;top:1690px;padding:20px 34px 18px">
+    <div class="row" style="gap:18px">${icoBox('translate', 'var(--primary)', 'rgba(52,199,89,.16)')}<div class="t" style="font-size:38px">${esc(C.words)}</div></div>
+    <div class="decks">${DECKS.map(([k]) => `<div>${mi('check_circle', 'color:var(--primary);font-size:30px')}<span>${esc(t(k))}</span></div>`).join('')}</div></div>`);
+
+// 4 Blocked apps stay shut until you earn time.
+html += shot(4, '', `${cap(4)}
+  ${device(blockScreen(700), { w: 740, top: 650 })}
+  ${float('r', 30, 640, '', appTiles(true, 'margin:0'))}
+  ${float('l', 36, 1620, 'glow-gold', statCard('hourglass_bottom', 'var(--amber)', 'rgba(255,193,7,.14)', t('statusUsableTime'), t('sliderMinutes', { min: 0 })))}`);
+
+// 5 A different rule per window on the week grid; outside them, no limits (the pill sits on the empty night hours).
+html += shot(5, '', `${cap(5)}
+  ${device(settingsWindows())}
+  <div class="float glow-green free" style="left:50%;transform:translateX(-50%);padding:16px 30px;border-radius:999px;white-space:nowrap">
+    <div class="row" style="gap:16px">${mi('wb_sunny', 'font-size:40px;color:var(--gold)')}<div class="t" style="font-size:32px">${esc(C.freeOutside)}</div></div></div>`);
+
+// 6 Progress you can see: today, the window, the week; the streak called out.
+html += shot(6, '', `${cap(6)}
+  ${device(dashboard())}
+  ${float('l', 36, 1600, 'glow-gold', statCard('local_fire_department', 'var(--warning)', 'rgba(255,171,64,.15)', t('statusStreak'), t('statusDays', { days: 14 })))}`);
+
+// 7 Settings lock: locked, and an unlock only after the wait.
+html += shot(7, '', `${cap(7)}
+  ${device(settingsLock())}
+  ${float('r', 36, 1420, 'glow-gold', statCard('lock_clock', 'var(--gold)', 'rgba(255,214,10,.14)', t('commitmentDelayLabel'), t('commitmentDays', { days: 3 })), 'padding:24px 34px')}
+  ${float('l', 36, 1660, 'glow-green', `<div class="row">${icoBox('hourglass_top', 'var(--info)', 'rgba(64,196,255,.14)')}<div class="t" style="max-width:700px;font-size:32px">${esc(t('commitmentPendingStatus', { remaining: t('durationDaysHours', { days: 2, hours: 23 }) }))}</div></div>`)}`);
+
+// 8 Privacy: everything on the device.
+html += shot(8, '', `${cap(8)}
+  <div class="bigcam" style="top:640px;width:460px;height:460px;padding:16px;border:10px solid var(--success);box-shadow:0 0 120px rgba(105,240,174,.35), inset 0 0 0 6px #0b0f0c">
+    <div style="width:100%;height:100%;border-radius:50%;overflow:hidden">${FACE}</div></div>
+  <div class="float glow-green" style="left:50%;transform:translateX(-50%);top:1010px;padding:18px 34px;border-radius:999px;white-space:nowrap">
+    <div class="row" style="gap:16px">${mi('circle', 'font-size:22px;color:var(--success)')}<div class="t" style="color:var(--success)">${esc(t('focusStatusPresent'))}</div></div></div>
+  <div class="float checks" style="left:90px;right:90px;top:1210px;padding:20px 50px">${C.privacy.map(s => `<div>${mi('check_circle')}<span>${esc(s)}</span></div>`).join('')}</div>`);
+
+document.getElementById('stage').innerHTML = html;
+
+// Text shrinks until it fits its box, so no language overflows: headline lines never wrap, the sub stays within two lines.
+function fitCap(box) {
+  const h1 = box.querySelector('h1'), p = box.querySelector('p');
+  h1.style.whiteSpace = 'pre';
+  let s1 = parseFloat(getComputedStyle(h1).fontSize), s2 = p ? parseFloat(getComputedStyle(p).fontSize) : 0;
+  const lines = el => Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight));
+  const used = () => [...box.children].reduce((a, c) => a + c.offsetHeight, 0) + parseFloat(getComputedStyle(box).rowGap || 0) * (box.children.length - 1);
+  const shrinkH1 = () => { s1 *= .97; h1.style.fontSize = s1 + 'px'; };
+  // 1 the headline's longest line fits the width; 2 the sub keeps to two lines; 3 then both fit the height.
+  for (let n = 0; n < 60 && h1.scrollWidth > box.clientWidth + 1; n++) shrinkH1();
+  for (let n = 0; p && n < 40 && (lines(p) > 2 || p.scrollWidth > p.clientWidth + 1) && s2 > 32; n++) { s2 *= .97; p.style.fontSize = s2 + 'px'; }
+  for (let n = 0; n < 60 && used() > box.clientHeight; n++) shrinkH1();
+}
+// A one-line label shrinks until it fits its own width (or the given max).
+function fitLine(el, min, max) {
+  let s = parseFloat(getComputedStyle(el).fontSize);
+  const wide = () => el.scrollWidth > (max || el.clientWidth) + 1;
+  while (wide() && s > min) { s -= .5; el.style.fontSize = s + 'px'; }
+}
+window.READY = (async () => {
+  await document.fonts.ready;
+  await new Promise(r => setTimeout(r, 300));
+  document.querySelectorAll('.cap').forEach(fitCap);
+  scrollTo();
+  const grid = document.querySelector('#p5 .grid'), pill = document.querySelector('#p5 .free');
+  const g = grid.getBoundingClientRect(), shotTop = document.querySelector('#p5').getBoundingClientRect().top;
+  const band = g.height * 20 / 260, hours = (g.height - band) * 6 / 24; // topGutter 20 of 260; 0–6 h
+  pill.style.top = (g.top - shotTop + band + hours / 2 - pill.offsetHeight / 2) + 'px';
+  // The thumbnail's equation card keeps to the text column.
+  const ytsub = document.querySelector('#yt .ytsub'), ytl = document.querySelector('#yt .ytl');
+  for (let k = 1; k > .5 && ytsub.offsetWidth > ytl.clientWidth; k -= .03)
+    ytsub.querySelectorAll('.lhs, .big, .material-icons').forEach(el => { el.style.fontSize = ''; el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) * k + 'px'; });
+  fitLine(document.querySelector('#fg .fgt'), 30, 560);
+  // The feature graphic's line wraps to two lines at most.
+  const fgs = document.querySelector('#fg .fgs');
+  for (let n = 0; n < 30 && fgs.offsetHeight > 2 * parseFloat(getComputedStyle(fgs).lineHeight) + 2; n++) fgs.style.fontSize = parseFloat(getComputedStyle(fgs).fontSize) * .96 + 'px';
+  // The loop stays on one row within the canvas.
+  // The loop stays on one row within the canvas: smaller type first, then tighter pills.
+  document.querySelectorAll('.loop').forEach(loop => {
+    const wide = () => loop.scrollWidth > loop.clientWidth + 1;
+    const size = s => loop.querySelectorAll('.step').forEach(el => el.style.fontSize = s + 'px');
+    let s = 34;
+    while (wide() && s > 27) size(s -= .5);
+    if (wide()) { loop.classList.add('tight'); while (wide() && s > 20) size(s -= .5); }
   });
-
-  // 週次チャートの曜日ラベル（"月|火|…"）
-  if (dict.wd) {
-    var wd = dict.wd.split('|');
-    document.querySelectorAll('.weekbars .wd').forEach(function (el, i) {
-      if (wd[i] != null) el.textContent = wd[i];
-    });
-    // 週間グリッド（img3）の曜日ラベルも同じ辞書で
-    document.querySelectorAll('.gday').forEach(function (el, i) {
-      if (wd[i] != null) el.textContent = wd[i];
-    });
-  }
+  document.querySelectorAll('.decks span:last-child').forEach(el => fitLine(el, 18, el.parentElement.clientWidth - 44));
+  document.querySelectorAll('.checks span').forEach(el => fitLine(el, 22, el.closest('.float').clientWidth - 140));
+  // A card's label shrinks until its longest word fits the card.
+  document.querySelectorAll('.ondev').forEach(card => {
+    const label = card.querySelector('.t');
+    for (let n = 0; n < 30 && card.scrollWidth > card.clientWidth + 1; n++) label.style.fontSize = parseFloat(getComputedStyle(label).fontSize) * .96 + 'px';
+  });
+  // The hero's reward and its unlock card stay on one line.
+  document.querySelectorAll('#p1 .rnum, #fg .rnum').forEach(el => fitLine(el, 40, el.parentElement.clientWidth - 32));
+  const unlock = document.querySelector('#p1 .unlock .t');
+  if (unlock) fitLine(unlock, 24, 450);
+  return true;
 })();
 </script>
 </body>

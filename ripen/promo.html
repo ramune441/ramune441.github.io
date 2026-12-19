@@ -1,812 +1,298 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1920">
 <meta name="robots" content="noindex, nofollow">
 <title>Ripen Promo Video</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!--
+  Ripen（Android）の紹介動画。1920x1080 の1枚の絵を、時刻 time（秒）だけで決まる render(time) で描く。
+  record-promo.mjs が 1/30 秒ずつ render を呼んでは撮り、promo-audio.py で合成した音を付けて images/promo/promo-<lang>.mp4 にする。
+  音楽は 120 BPM・2 秒で 1 小節。場面は小節の頭で始まり、動きは拍に乗る。SCENES や DRAW の時刻を変えたら promo-audio.py の効果音も合わせる。
+  ブラウザで開くとそのまま再生する（?t=12 でその時刻に止める）。?lang=xx は store-assets.json の言語（en が既定）。入りきらない見出しは縮める。
+  見た目と画面パーツはストア画像と同じ store-art.js / store-art.css、言葉はアプリの文言（store-images-app-strings.js）と宣伝文（store-copy/<lang>.js）。
+  5場面（ループそのもの）: 禁止アプリを開くとブロック画面／集中タイマーで +5分／英単語クイズで +5分／使える時間が貯まりアプリが開く／締め（ロゴ・Google Play）。
+  数字はアプリの既定値（集中 25 分・単語 10 問 → 5 分）。料金・「無料」・順位は載せない。
+-->
+<script>
+  window.LANG = new URLSearchParams(location.search).get('lang') || 'en';
+  const NOTO = { ja: 'Noto Sans JP', zh: 'Noto Sans SC', 'zh-TW': 'Noto Sans TC', ko: 'Noto Sans KR', ar: 'Noto Sans Arabic',
+    hi: 'Noto Sans Devanagari', th: 'Noto Sans Thai', bn: 'Noto Sans Bengali' }[LANG];
+  const fams = ['Inter:wght@400;500;600;700;800;900', 'Roboto:wght@400;500;700'].concat(NOTO ? [NOTO.replace(/ /g, '+') + ':wght@400;500;700;800;900'] : []);
+  document.write(`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fams.map(f => 'family=' + f).join('&')}&display=block">`);
+  document.write(`<style>:root{--head:'Inter',${NOTO ? `'${NOTO}',` : ''}sans-serif;--uiFont:${NOTO ? `'${NOTO}'` : 'Roboto'}}</style>`);
+  document.write(`<script src="store-copy/${LANG}.js"><\/script>`);
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined&display=block">
+<link rel="stylesheet" href="store-art.css">
 <style>
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1920px;height:1080px;overflow:hidden;background:#FBFCF9;font-family:'Inter','Noto Sans JP',sans-serif;-webkit-font-smoothing:antialiased}
+html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+#film { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: var(--head);
+  background:
+    radial-gradient(1100px 900px at 72% 70%, rgba(52,199,89,.22), transparent 70%),
+    radial-gradient(900px 600px at 95% 0%, rgba(255,214,10,.10), transparent 70%),
+    radial-gradient(800px 700px at 0% 40%, rgba(201,167,255,.06), transparent 70%),
+    linear-gradient(180deg, #0F2619 0%, #08140D 50%, #030504 100%); }
+#film .petal { position: absolute; opacity: .5; filter: blur(.5px); }
+.scene { position: absolute; inset: 0; display: none; }
 
-:root{
-  /* phone-interior tokens = ライト「昼の庭」（theme.dart light()／store-images 準拠） */
-  --night:#F4F7EE;--soil:#ECF1E6;--sf:#FFFFFF;--sf2:#ECF1E6;--sf3:#E3EBDC;
-  --green:#1E8A47;--greenD:#1E8A47;--greenA:#1E8A47;
-  --gold:#C08A12;--amber:#C08A12;
-  --coral:#FF9F8E;--lav:#8E6BC9;--teal:#00897B;--blue:#1A73E8;--orange:#C25E00;
-  --t1:#13241A;--t2:rgba(19,36,26,0.72);--t3:rgba(19,36,26,0.55);--t4:rgba(19,36,26,0.40);
-  --line:rgba(19,36,26,0.10);
-  /* light scene-chrome tokens */
-  --green-ink:#0C7A35;--gold-ink:#B26B00;
-  --ink:#13241A;--ink2:rgba(19,36,26,0.66);--ink3:rgba(19,36,26,0.45);
-  --cline:rgba(20,45,28,0.12);--csf:#FFFFFF;--csf-soft:#F1F6EE;
-}
+/* caption column; the phone stands on the other side */
+.cap2 { position: absolute; left: 130px; top: 0; bottom: 0; width: 860px; display: flex; flex-direction: column; justify-content: center; gap: 34px; }
+.cap2 h1 { font-size: 104px; line-height: 1.1; font-weight: 800; letter-spacing: -.035em; white-space: pre; }
+.cap2 p { font-size: 40px; line-height: 1.42; font-weight: 500; color: var(--ink2); text-wrap: balance; max-width: 820px; }
+:lang(ja) .cap2 p { word-break: auto-phrase; }
+.rtl .cap2 { left: auto; right: 130px; }
 
-/* forces a compositor repaint every frame so page.screencast() emits a steady, uniform frame rate (recording aid; visually invisible) */
-.repaint-forcer{position:fixed;top:0;left:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:9999;animation:rpf 1s linear infinite}
-@keyframes rpf{from{transform:translateX(0)}to{transform:translateX(1px)}}
+/* the phone: 412 dp at 1.05 */
+.vdev { position: absolute; left: 1160px; top: 62px; padding: 14px; border-radius: 74px;
+  background: linear-gradient(160deg, #3a403c 0%, #151816 30%, #0c0d0c 70%, #2a2e2b 100%);
+  box-shadow: 0 0 0 2px rgba(255,255,255,.06) inset, 0 50px 110px rgba(0,0,0,.75), 0 0 140px rgba(52,199,89,.16); }
+.rtl .vdev { left: 300px; }
+.vdev .scr { position: relative; width: 433px; height: 930px; border-radius: 60px; overflow: hidden; background: var(--bg); }
+.vdev .lay { position: absolute; inset: 0; zoom: 1.05; }
+.vdev .cam { position: absolute; top: 14px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #000; z-index: 9; }
 
-.bg-base{position:absolute;inset:0;background:linear-gradient(165deg,#FBFCF9 0%,#F1F6EE 55%,#E9F3E4 100%)}
-.bg-glow{position:absolute;inset:0;pointer-events:none;background:
-  radial-gradient(ellipse 1500px 900px at 50% 22%,rgba(22,163,74,.10) 0%,transparent 60%),
-  radial-gradient(ellipse 900px 700px at 88% 88%,rgba(255,196,0,.10) 0%,transparent 60%)}
-.bg-soil{position:absolute;left:-40px;right:-40px;bottom:-80px;height:360px;pointer-events:none;
-  background:radial-gradient(120% 100% at 50% 100%,rgba(22,163,74,.10) 0%,rgba(22,163,74,0) 70%)}
-.star{display:none}
+/* the launcher and the opened app (not Ripen's own screens) */
+.home { height: 886px; background: radial-gradient(120% 80% at 50% 0%, #1d3a2a, #0b120e 70%); position: relative; }
+.home .clock { text-align: center; font: 300 76px/1 Roboto, sans-serif; margin-top: 64px; letter-spacing: -.02em; }
+.home .grid4 { display: grid; grid-template-columns: repeat(4, 64px); justify-content: space-between; row-gap: 30px; padding: 0 34px; margin-top: 230px; }
+.home .ic { position: relative; width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; color: #fff; }
+.home .ic .material-icons { font-size: 34px; }
+.home .lk { position: absolute; right: -7px; bottom: -7px; width: 28px; height: 28px; border-radius: 50%; background: #111; border: 2px solid #2a2f2b; display: grid; place-items: center; }
+.home .lk .material-icons { font-size: 16px; color: var(--warning); }
+.home .lk.open .material-icons { color: var(--primary); }
+.home .dock { position: absolute; left: 24px; right: 24px; bottom: 30px; height: 84px; border-radius: 30px; background: rgba(255,255,255,.08); }
+.ripple { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.5); pointer-events: none; opacity: 0; }
+.feed { position: absolute; inset: 0; background: #101114; opacity: 0; }
+.feed .bar { height: 100px; display: flex; align-items: flex-end; gap: 12px; padding: 0 20px 14px; }
+.feed .post { margin: 14px 16px 0; border-radius: 18px; background: #1b1d22; padding: 14px; }
+.feed .post i { display: block; height: 12px; border-radius: 6px; background: #2c2f36; margin-top: 10px; }
+.feed .post .img { height: 210px; border-radius: 12px; margin-top: 12px; }
+.block-over { position: absolute; inset: 0; }
 
-/* ── scene base ── */
-.scene{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none}
-.scene.show{opacity:1;pointer-events:auto}
+/* floating cards, in canvas pixels */
+.pf { position: absolute; z-index: 6; }
+.pf .float { position: relative; }
+.chipf { display: inline-flex; align-items: center; gap: 16px; padding: 16px 28px 16px 18px; border-radius: 999px; font-size: 40px; font-weight: 800; white-space: nowrap;
+  background: linear-gradient(180deg, #242C27, #121614); border: 2px solid rgba(255,214,10,.42); box-shadow: 0 30px 70px rgba(0,0,0,.6), 0 0 70px rgba(255,190,20,.25); }
+.chipf .material-icons { font-size: 40px; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; }
 
-/* ── S1: INTRO ── */
-.intro-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px}
-.iburst{display:flex;align-items:center;gap:30px;opacity:0;transform:scale(.88);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
-.iburst.show{opacity:1;transform:scale(1)}
-.iburst-icon{width:132px;height:132px;border-radius:30px;position:relative;overflow:hidden;
-  background:#FFFFFF;box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.07)}
-.iburst-icon svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:110px;height:110px;filter:drop-shadow(0 2px 6px rgba(19,36,26,.18))}
-.iburst-name{font-size:130px;font-weight:900;color:var(--ink);letter-spacing:-5px;line-height:1}
-.itagline{font-size:52px;font-weight:800;color:var(--green-ink);opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
-.itagline.show{opacity:1;transform:translateY(0)}
-.ipills{display:flex;gap:16px;opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
-.ipills.show{opacity:1;transform:translateY(0)}
-.ipill{background:rgba(22,163,74,.10);border:1.5px solid rgba(22,163,74,.32);color:var(--green-ink);font-size:28px;font-weight:700;padding:12px 32px;border-radius:100px}
-.ipill.gold{background:rgba(255,196,0,.12);border-color:rgba(178,107,0,.32);color:var(--gold-ink)}
-
-/* ── S2: PROBLEM ── */
-.prob-wrap{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:38px;padding:0 140px}
-.prob-head{text-align:center;opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
-.prob-head.show{opacity:1;transform:translateY(0)}
-.prob-eyebrow{font-size:20px;font-weight:800;letter-spacing:.16em;color:var(--green-ink);margin-bottom:10px}
-.prob-h{font-size:72px;font-weight:900;color:var(--ink);line-height:1.15}
-.prob-h em{color:var(--green-ink);font-style:normal}
-.prob-cards{display:flex;gap:28px;width:100%;max-width:1560px;opacity:0;transform:translateY(28px);transition:opacity .6s .15s,transform .6s .15s}
-.prob-cards.show{opacity:1;transform:translateY(0)}
-.prob-card{flex:1;border-radius:22px;padding:34px 42px;display:flex;flex-direction:column;gap:16px}
-.prob-card.bad{background:var(--csf);border:1.5px solid var(--cline);box-shadow:0 10px 40px rgba(20,50,30,.08)}
-.prob-card.good{background:linear-gradient(160deg,#EAF6E6,#F1F6EE);border:1.5px solid rgba(22,163,74,.4);box-shadow:0 10px 40px rgba(22,163,74,.12)}
-.pcard-title{font-size:26px;font-weight:800;color:var(--ink3);margin-bottom:2px}
-.pcard-title.good{color:var(--green-ink)}
-.pitem{display:flex;align-items:flex-start;gap:12px;font-size:24px;font-weight:500;color:var(--ink2);line-height:1.5}
-.pitem.good{color:var(--ink)}
-.pitem-icon{font-size:26px;flex-shrink:0;margin-top:2px}
-
-/* ── S3: STEPS ── */
-.steps-wrap{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:46px}
-.steps-head{text-align:center;opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
-.steps-head.show{opacity:1;transform:translateY(0)}
-.steps-eyebrow{font-size:20px;font-weight:800;letter-spacing:.16em;color:var(--green-ink);margin-bottom:10px}
-.steps-h{font-size:78px;font-weight:900;color:var(--ink);line-height:1.1}
-.steps-h em{color:var(--green-ink);font-style:normal}
-.steps-row{display:flex;gap:26px;max-width:1720px;width:100%;padding:0 120px}
-.step-card{flex:1;background:var(--csf);border:1.5px solid var(--cline);border-radius:22px;padding:34px 32px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s;box-shadow:0 10px 36px rgba(20,50,30,.10)}
-.step-card.show{opacity:1;transform:translateY(0)}
-.step-num{font-size:18px;font-weight:800;color:var(--green-ink);letter-spacing:.1em}
-.step-ico{font-size:50px;line-height:1}
-.step-ttl{font-size:30px;font-weight:800;color:var(--ink)}
-.step-desc{font-size:19px;color:var(--ink2);line-height:1.6}
-
-/* ── PHONE ── */
-.phone-stage{position:absolute;inset:0;opacity:0;transition:opacity .5s}
-.phone-stage.show{opacity:1}
-.phone{
-  position:absolute;
-  width:466px;height:930px;
-  background:#000;border-radius:54px;
-  border:9px solid #000;
-  box-shadow:0 32px 90px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08),0 0 70px rgba(52,199,89,.10);
-  overflow:hidden;
-  transition:left .7s cubic-bezier(.16,1,.3,1);
-  top:74px;left:727px;
-}
-.phone.left{left:168px}
-.phone.right{left:1286px}
-.phone-bg{position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 0%,rgba(30,138,71,.07),transparent 60%),linear-gradient(180deg,#F8FBF3 0%,#F4F7EE 100%)}
-.sbar{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:14px;font-weight:600;color:var(--t1);flex-shrink:0;position:relative;z-index:2}
-.screen{position:absolute;top:36px;left:0;right:0;bottom:0;display:none;flex-direction:column;z-index:2}
-.screen.show{display:flex}
-
-/* app bar */
-.atop{padding:18px 22px 12px;display:flex;align-items:center;gap:11px;flex-shrink:0}
-.atop-logo{width:30px;height:30px;flex-shrink:0}
-.atop-name{font-size:22px;font-weight:800;color:var(--t1);flex:1;letter-spacing:.2px}
-.atop-ico{width:24px;height:24px;flex-shrink:0;opacity:.55}
-.atop-ico path{fill:#13241A}
-
-/* focus screen */
-.fwrap2{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 34px 26px}
-.cam{width:108px;height:108px;border-radius:50%;border:4px solid var(--greenA);padding:4px;margin-top:10px}
-.cam-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;background:radial-gradient(60% 55% at 50% 38%,#3a3f4a 0%,#20242c 60%,#14171d 100%)}
-.cam-inner>svg{width:100%;height:100%;opacity:.5}
-.cam-bracket{position:absolute;left:26%;top:18%;width:48%;height:52%;border:2.5px solid #34C759;border-radius:10px;box-shadow:0 0 12px rgba(52,199,89,.5)}
-.present{display:flex;align-items:center;gap:8px;margin-top:13px}
-.present .dot{width:11px;height:11px;border-radius:50%;background:var(--greenA);box-shadow:0 0 10px var(--greenA)}
-.present span{font-size:17px;color:var(--greenA);font-weight:600}
-.ring-wrap{position:relative;width:268px;height:268px;margin:18px 0 8px}
-.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring-left{font-size:16px;color:var(--t3)}
-.ring-time{font-size:60px;font-weight:800;color:var(--t1);line-height:1.05;letter-spacing:1px}
-.ring-goal{font-size:16px;color:var(--t2);margin-top:6px}
-.ring-done{font-size:42px;font-weight:900;color:var(--greenA);line-height:1.1}
-.chip{display:inline-flex;align-items:center;gap:8px;background:var(--sf2);border-radius:999px;padding:9px 18px;font-size:17px;font-weight:700;color:var(--greenA)}
-.chip svg{width:19px;height:19px}
-.harvest-toast{display:flex;align-items:center;gap:13px;background:linear-gradient(135deg,rgba(30,138,71,.12),rgba(30,138,71,.05));border:1.5px solid rgba(30,138,71,.35);border-radius:18px;padding:16px 20px;width:100%;margin-top:4px}
-.harvest-toast .ht-ico{width:42px;height:42px;border-radius:12px;background:rgba(30,138,71,.12);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
-.harvest-toast .ht-t1{font-size:19px;font-weight:800;color:var(--t1)}
-.harvest-toast .ht-t2{font-size:14px;color:var(--t2);margin-top:2px}
-.btn-fill{background:var(--green);color:#FFFFFF;border-radius:18px;padding:17px;text-align:center;font-size:19px;font-weight:800;width:100%}
-.txt-link{text-align:center;font-size:15px;color:var(--t4);margin-top:13px}
-.spacer{flex:1}
-
-/* dashboard */
-.dwrap{flex:1;padding:6px 18px 18px;display:flex;flex-direction:column;gap:15px;overflow:hidden}
-.card{background:var(--sf);border-radius:22px;padding:17px 19px 19px}
-.card-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--t2);margin-bottom:15px}
-.card-h svg{width:18px;height:18px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:17px 14px}
-.mini{display:flex;align-items:center;gap:11px}
-.mini .mi{width:26px;height:26px;flex-shrink:0}
-.mini .mv{font-size:21px;font-weight:800;color:var(--t1);line-height:1.1;white-space:nowrap}
-.mini .ml{font-size:12.5px;color:var(--t3);margin-top:2px;white-space:nowrap}
-.wk{flex:1;display:flex;align-items:flex-end;gap:11px;padding:6px 2px 0}
-.wk-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
-.wk-bar{width:100%;background:linear-gradient(180deg,#2FA45B,#1E8A47);border-radius:6px}
-.wk-bar.hi{background:linear-gradient(180deg,#34C759,#1E8A47);box-shadow:0 0 12px rgba(30,138,71,.35)}
-.wk-col span{font-size:11px;color:var(--t4)}
-
-/* dial */
-.dialwrap{flex:1;padding:8px 22px 18px;display:flex;flex-direction:column;align-items:center}
-.dial{position:relative;width:286px;height:286px;margin-top:8px}
-.dial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-.dial-c1{font-size:16px;color:var(--t3)}
-.dial-c2{font-size:20px;font-weight:800;color:#fff}
-.blockcard{background:var(--sf);border-radius:20px;padding:16px 18px;width:100%;margin-top:16px}
-.bc-row{display:flex;align-items:center;gap:11px}
-.bc-sw{width:13px;height:13px;border-radius:4px;flex-shrink:0}
-.bc-t1{font-size:17px;font-weight:700;color:var(--t1)}
-.bc-t2{font-size:13.5px;color:var(--t3);margin-top:3px}
-.bc-edit{width:22px;height:22px}
-.bc-dvr{height:1px;background:var(--line);margin:13px 0}
-.bc-legend{display:flex;gap:22px}
-.bc-leg{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--t2)}
-
-/* lock screen */
-.lockwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center;background:linear-gradient(180deg,#F8FBF3 0%,#EAF3E2 100%)}
-.lock-orb{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(30,138,71,.12),transparent 70%)}
-.lock-orb svg{width:118px;height:118px;filter:drop-shadow(0 3px 8px rgba(19,36,26,.15))}
-.lock-h{font-size:30px;font-weight:800;color:var(--t1);margin-top:24px;letter-spacing:.3px}
-.lock-p{font-size:18px;color:var(--t2);line-height:1.7;margin-top:14px}
-.lock-p b{color:var(--t1);font-weight:700}
-.lock-badge{display:inline-flex;align-items:center;gap:9px;margin-top:24px;background:rgba(192,138,18,.10);border:1.5px solid rgba(192,138,18,.35);border-radius:999px;padding:11px 22px}
-.lock-badge svg{width:20px;height:20px}
-.lock-badge span{font-size:17px;font-weight:800;color:var(--gold)}
-
-/* privacy */
-.privcards{width:100%;display:flex;flex-direction:column;gap:14px;margin-top:26px}
-.privcard{display:flex;align-items:center;gap:15px;background:var(--sf);border-radius:18px;padding:17px 19px}
-.privcard svg{width:30px;height:30px;flex-shrink:0}
-.privcard .pc1{font-size:18px;font-weight:700;color:var(--t1)}
-.privcard .pc2{font-size:14px;color:var(--t3);margin-top:2px}
-
-/* app picker (blocked apps) */
-.applist{flex:1;padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
-.ap-search{display:flex;align-items:center;gap:11px;background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:13px 16px;color:var(--t4);font-size:16px;flex-shrink:0}
-.ap-search svg{width:20px;height:20px;fill:var(--t4)}
-.cat{background:var(--sf);border-radius:18px;padding:4px 2px 8px}
-.cat-h{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}
-.cat-h .cat-n{flex:1;font-size:16px;font-weight:800;color:var(--t1);letter-spacing:.2px}
-.cat-h .cat-meta{font-size:13px;font-weight:800;color:var(--greenA)}
-.cat-h .cat-cv{width:18px;height:18px;fill:var(--t4);flex-shrink:0}
-.approw{display:flex;align-items:center;gap:13px;padding:8px 16px}
-.appico{width:42px;height:42px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#fff}
-.appmeta{flex:1;min-width:0}
-.appname{font-size:17px;font-weight:600;color:var(--t1)}
-.appuse{font-size:13px;color:var(--t3);margin-top:1px}
-.sw{width:50px;height:30px;border-radius:999px;background:#CDD5C6;position:relative;flex-shrink:0}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.sw.on{background:var(--green)}
-.sw.on::after{left:23px}
-
-/* ── CALLOUT ── */
-.callout{
-  position:absolute;top:50%;
-  background:linear-gradient(160deg,#FFFFFF,#F1F6EE);border:1.5px solid rgba(22,163,74,.34);border-radius:22px;
-  padding:38px 46px;width:700px;
-  box-shadow:0 24px 60px rgba(20,50,30,.16);
-  opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;
-}
-.callout.side-left{left:100px;transform:translateY(calc(-50% + 20px))}
-.callout.side-left.show{opacity:1;transform:translateY(-50%)}
-.callout.side-right{right:100px;transform:translateY(calc(-50% + 20px))}
-.callout.side-right.show{opacity:1;transform:translateY(-50%)}
-.callout-tag{display:inline-block;font-size:16px;font-weight:800;letter-spacing:.12em;color:var(--green-ink);margin-bottom:14px}
-.callout-ttl{font-size:34px;font-weight:800;color:var(--ink);margin-bottom:12px;line-height:1.3}
-.callout-ttl em{color:var(--gold-ink);font-style:normal}
-.callout-desc{font-size:20px;color:var(--ink2);line-height:1.65}
-
-/* ── S5: FEATURES ── */
-.feat-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#FBFCF9 0%,#F1F6EE 55%,#E9F3E4 100%);opacity:0;transition:opacity .6s;pointer-events:none}
-.feat-scene.show{opacity:1}
-.fwrap{display:flex;flex-direction:column;align-items:center;gap:38px;width:92%;max-width:1720px}
-.fhead{text-align:center;opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
-.fhead.show{opacity:1;transform:translateY(0)}
-.fhead-lbl{display:inline-block;font-size:20px;font-weight:800;color:var(--green-ink);letter-spacing:.16em;margin-bottom:10px}
-.fhead h2{font-size:76px;font-weight:900;color:var(--ink);line-height:1.2}
-.fhead h2 em{color:var(--green-ink);font-style:normal}
-.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:100%}
-.fcard{background:var(--csf);border:1px solid var(--cline);border-radius:20px;padding:30px 32px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(22px);transition:opacity .5s,transform .5s;box-shadow:0 10px 30px rgba(20,50,30,.10)}
-.fcard.show{opacity:1;transform:translateY(0)}
-.fcard-ico{width:62px;height:62px;border-radius:16px;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.22);display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1}
-.fcard-ttl{font-size:26px;font-weight:800;color:var(--ink)}
-.fcard-txt{font-size:18px;color:var(--ink2);line-height:1.55}
-
-/* ── S6: CTA ── */
-.cta-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#FBFCF9 0%,#F1F6EE 55%,#E9F3E4 100%);opacity:0;transition:opacity .6s;pointer-events:none}
-.cta-scene.show{opacity:1}
-.cta-glow{position:absolute;inset:0;background:radial-gradient(ellipse 1300px 850px at 50% 26%,rgba(30,138,71,.10),transparent 60%),radial-gradient(ellipse 900px 700px at 85% 92%,rgba(255,196,0,.10),transparent 60%)}
-.cta-inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:44px}
-.cta-ttl{font-size:96px;font-weight:900;color:var(--ink);text-align:center;line-height:1.15;max-width:1500px;opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
-.cta-ttl.show{opacity:1;transform:translateY(0)}
-.cta-ttl em{color:var(--gold-ink);font-style:normal}
-.cta-btn{display:inline-flex;align-items:center;gap:18px;background:#1E8A47;border:none;border-radius:18px;padding:20px 52px;box-shadow:0 16px 46px rgba(30,138,71,.34);opacity:0;transform:translateY(18px);transition:opacity .6s .2s,transform .6s .2s}
-.cta-btn.show{opacity:1;transform:translateY(0)}
-.cta-btn svg{width:34px;height:34px}
-.cta-btn-txt{display:flex;flex-direction:column;text-align:left}
-.cta-get{font-size:16px;color:rgba(255,255,255,.78);line-height:1}
-.cta-gp{font-size:32px;font-weight:700;color:#FFFFFF;line-height:1.25}
-.cta-note{font-size:28px;color:var(--ink2);opacity:0;transition:opacity .5s .4s}
-.cta-note.show{opacity:1}
-
-/* ── redesign: 端末は左右どちらか・文字は反対側に大きく。状況→できること→解決(なぜ使うか)を訴求 ── */
-.phone{top:90px!important;width:452px!important;height:900px!important;
-  transition:left .6s cubic-bezier(.16,1,.3,1),opacity .45s!important}
-.phone.left{left:150px!important}
-.phone.right{left:1318px!important}
-.callout,.callout.side-left,.callout.side-right{
-  top:50%!important;transform:translateY(calc(-50% + 16px))!important;
-  width:800px!important;padding:0!important;background:none!important;border:none!important;box-shadow:none!important;text-align:left!important}
-.callout.side-left{left:120px!important;right:auto!important}
-.callout.side-right{right:120px!important;left:auto!important}
-.callout.show,.callout.side-left.show,.callout.side-right.show{transform:translateY(-50%)!important}
-html[dir=rtl] .callout{text-align:right!important}
-.callout-tag{display:inline-block!important;font-size:23px!important;font-weight:800!important;letter-spacing:.03em!important;
-  color:var(--green-ink)!important;background:rgba(22,163,74,.10)!important;border:1px solid rgba(22,163,74,.30)!important;
-  border-radius:100px!important;padding:9px 24px!important;margin-bottom:22px!important}
-.callout-ttl{font-size:56px!important;line-height:1.14!important;margin:0!important;font-weight:900!important;max-width:760px!important}
-.callout-desc{display:block!important;font-size:27px!important;color:var(--ink2)!important;line-height:1.55!important;
-  margin:24px 0 0!important;max-width:720px!important}
-/* イントロの価値メッセージ（なぜ使うか＝問題→解決） */
-.ivalue{font-size:44px;font-weight:800;color:var(--ink);line-height:1.32;text-align:center;max-width:1220px;
-  opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
-.ivalue.show{opacity:1;transform:translateY(0)}
-.ivalue em{color:var(--gold-ink);font-style:normal}
+/* the close */
+.cta { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; text-align: center; }
+.cta .row { display: flex; align-items: center; gap: 36px; direction: ltr; }
+.cta .row b { font-family: 'Inter', sans-serif; font-size: 190px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.cta .tag { font-size: 84px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.cta .loop { position: static; }
+.play { display: inline-flex; align-items: center; gap: 18px; padding: 22px 46px 22px 34px; border-radius: 999px; background: var(--primary); color: #04140A;
+  font-family: 'Inter', sans-serif; font-size: 46px; font-weight: 800; box-shadow: 0 0 80px rgba(52,199,89,.45); }
+.play svg { width: 48px; height: 48px; }
+.play { direction: ltr; }
+[dir=rtl] .loop .arrow .material-icons { display: inline-block; transform: scaleX(-1); }
 </style>
 </head>
 <body>
-
-<!-- Reusable SVG symbols -->
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <radialGradient id="fruitG" gradientUnits="userSpaceOnUse" cx="66.5" cy="56.5" r="21.7">
-      <stop offset="0" stop-color="#FFD60A"/>
-      <stop offset="1" stop-color="#FF9F0A"/>
-    </radialGradient>
-  </defs>
-  <symbol id="sprout" viewBox="0 0 108 108">
-    <g transform="translate(54,54) scale(1.42) translate(-57.5,-52.9)">
-      <path d="M40,84 C43,70 46,56 56.5,41.5" fill="none" stroke="#2E9E4F" stroke-width="6" stroke-linecap="round"/>
-      <path d="M44,72.5 C45.3,69.25 38.36,64.86 29,66.5 C34.64,74.14 42.7,75.75 44,72.5 Z" fill="#34C759"/>
-      <path d="M49,57 C56,53 63,49 69.5,49.5" fill="none" stroke="#2E9E4F" stroke-width="4" stroke-linecap="round"/>
-      <path d="M70,48.5 C71.63,50.95 76.83,48.99 79,42.5 C72.17,42.01 68.37,46.05 70,48.5 Z" fill="#34C759"/>
-      <circle cx="70.5" cy="61.5" r="14" fill="url(#fruitG)"/>
-      <path d="M63.3,56.3 C61.9,59.3 62.3,63.1 64.3,65.5 C61.1,63.5 60.3,58.7 63.3,56.3 Z" fill="rgba(255,255,255,0.55)"/>
-      <path d="M56.5,33 C51.1,30.25 52.61,21.78 56.5,22 C60.39,21.78 61.9,30.25 56.5,33 Z" fill="#F9C9D8"/>
-      <path d="M58.88,34.73 C59.82,28.74 68.35,27.56 69.34,31.33 C70.75,34.96 63.16,39.01 58.88,34.73 Z" fill="#F9C9D8"/>
-      <path d="M57.97,37.52 C63.95,36.57 67.71,44.31 64.44,46.42 C61.42,48.89 55.22,42.92 57.97,37.52 Z" fill="#F9C9D8"/>
-      <path d="M55.03,37.52 C57.78,42.92 51.58,48.89 48.56,46.42 C45.29,44.31 49.05,36.57 55.03,37.52 Z" fill="#F9C9D8"/>
-      <path d="M54.12,34.73 C49.84,39.01 42.25,34.96 43.66,31.33 C44.65,27.56 53.18,28.74 54.12,34.73 Z" fill="#F9C9D8"/>
-      <circle cx="56.5" cy="35.5" r="4" fill="#FFD60A"/>
-      <path d="M80,33.5 C83.02,31.16 87.51,34.3 86.34,36.46 C85.44,38.74 80.15,37.32 80,33.5 Z" fill="#F2A9C0"/>
-    </g>
-  </symbol>
-  <symbol id="leaf1" viewBox="0 0 24 24">
-    <path d="M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C21 14.5 22 3 22 3S10.5 4 6.05 8.05z"/>
-  </symbol>
-</svg>
-
-<div class="repaint-forcer"></div>
-<div class="bg-base"></div>
-<div class="bg-glow"></div>
-<div class="bg-soil"></div>
-<div class="star" style="left:120px;top:90px;width:3px;height:3px;opacity:.5"></div>
-<div class="star" style="left:240px;top:200px;width:2px;height:2px;opacity:.35"></div>
-<div class="star" style="left:90px;top:320px;width:2px;height:2px;opacity:.3"></div>
-<div class="star" style="left:1760px;top:120px;width:3px;height:3px;opacity:.4"></div>
-<div class="star" style="left:1640px;top:260px;width:2px;height:2px;opacity:.3"></div>
-
-<!-- S1: INTRO -->
-<div class="scene" id="s1">
-  <div class="intro-wrap">
-    <div class="iburst" id="ib">
-      <span class="iburst-icon"><svg><use href="#sprout"/></svg></span>
-      <span class="iburst-name">Ripen</span>
-    </div>
-    <div class="itagline" id="it" data-i18n="ft_tagline">Let your effort ripen.</div>
-    <div class="ivalue" id="iv" data-i18n="intro_value">"Just a peek" becomes an hour.<br>Beat it with <em>rewards</em>, not willpower.</div>
-    <div class="ipills" id="ip">
-      <span class="ipill gold" data-i18n="pill_free">Free</span>
-      <span class="ipill" data-i18n="pill_android">Android</span>
-      <span class="ipill" data-i18n="pill_ondevice">On-device</span>
-    </div>
-  </div>
-</div>
-
-<!-- S2: PROBLEM -->
-<div class="scene" id="s2">
-  <div class="prob-wrap">
-    <div class="prob-head" id="ph2">
-      <div class="prob-eyebrow" data-i18n="prob_eyebrow">THE PROBLEM</div>
-      <div class="prob-h" data-i18n="prob_h">"Just a peek" turns into <em>an hour gone</em></div>
-    </div>
-    <div class="prob-cards" id="pc">
-      <div class="prob-card bad">
-        <div class="pcard-title" data-i18n="prob_bad_title">😩 Willpower alone</div>
-        <div class="pitem"><span class="pitem-icon">🚫</span><span data-i18n="prob_bad1">Hard app bans backfire — you just turn them off</span></div>
-        <div class="pitem"><span class="pitem-icon">🌀</span><span data-i18n="prob_bad2">"One quick scroll" eats a whole hour</span></div>
-        <div class="pitem"><span class="pitem-icon">🔁</span><span data-i18n="prob_bad3">Reinstall the blocker, uninstall it again</span></div>
-      </div>
-      <div class="prob-card good">
-        <div class="pcard-title good" data-i18n="prob_good_title">🌱 With Ripen</div>
-        <div class="pitem good"><span class="pitem-icon">⏱️</span><span data-i18n="prob_good1">Focus to <b>harvest</b> usable free time</span></div>
-        <div class="pitem good"><span class="pitem-icon">🎁</span><span data-i18n="prob_good2">Rewards, not willpower — so it sticks</span></div>
-        <div class="pitem good"><span class="pitem-icon">📈</span><span data-i18n="prob_good3">Watch your progress grow every day</span></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- S3: STEPS -->
-<div class="scene" id="s3">
-  <div class="steps-wrap">
-    <div class="steps-head" id="sh3">
-      <div class="steps-eyebrow" data-i18n="steps_eyebrow">HOW IT WORKS</div>
-      <div class="steps-h" data-i18n="steps_h">Focus, then <em>harvest</em></div>
-    </div>
-    <div class="steps-row">
-      <div class="step-card" id="st1">
-        <div class="step-num">STEP 01</div>
-        <div class="step-ico">🕒</div>
-        <div class="step-ttl" data-i18n="step1_t">Set your windows</div>
-        <div class="step-desc" data-i18n="step1_d">Pick when to focus &amp; how<br>much time you'll earn</div>
-      </div>
-      <div class="step-card" id="st2">
-        <div class="step-num">STEP 02</div>
-        <div class="step-ico">👁️</div>
-        <div class="step-ttl" data-i18n="step2_t">Focus, present</div>
-        <div class="step-desc" data-i18n="step2_d">Front camera confirms you're<br>there — the timer counts down</div>
-      </div>
-      <div class="step-card" id="st3">
-        <div class="step-num">STEP 03</div>
-        <div class="step-ico">🌱</div>
-        <div class="step-ttl" data-i18n="step3_t">Harvest free time</div>
-        <div class="step-desc" data-i18n="step3_d">Finish a session → earn<br>minutes for SNS &amp; video</div>
-      </div>
-      <div class="step-card" id="st4">
-        <div class="step-num">STEP 04</div>
-        <div class="step-ico">🔒</div>
-        <div class="step-ttl" data-i18n="step4_t">Lock at zero</div>
-        <div class="step-desc" data-i18n="step4_d">Run out and target apps<br>lock gently on their own</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- PHONE + CALLOUTS (S4 demo) -->
-<div class="phone-stage" id="ps">
-  <div class="phone" id="ph">
-    <div class="phone-bg"></div>
-    <div class="sbar"><span>9:41</span><span>📶 🔋</span></div>
-
-    <!-- Screen A: focus running -->
-    <div class="screen" id="sc-a">
-      <div class="atop"><svg class="atop-logo"><use href="#sprout"/></svg><span class="atop-name" data-i18n="tab_focus">Focus</span>
-        <svg class="atop-ico" viewBox="0 0 24 24"><path d="M16.48 2.52c3.27 1.55 5.61 4.72 5.97 8.48h-1.5c-.41-4.41-4.12-7.86-8.63-7.86h-.32l1.43 1.43-.71.71L9.45 2.49 12.2-.26l.71.71L11.48 2.2c4.99.16 9.01 4.15 9.27 9.14M2.05 11h-1.5C.91 6.78 4.4 3.36 8.55 3.04L7.12 1.61l.71-.71L10.55 3.51 7.83 6.23l-.71-.71L8.56 4.07C4.78 4.39 1.91 7.4 1.55 11h.5z"/></svg>
-      </div>
-      <div class="fwrap2">
-        <div class="cam"><div class="cam-inner"><svg viewBox="0 0 24 24"><path fill="#aeb6c2" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div></div>
-        <div class="present"><span class="dot"></span><span data-i18n="present">Present — counting</span></div>
-        <div class="ring-wrap">
-          <svg width="268" height="268" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(19,36,26,0.10)" stroke-width="14"/>
-            <circle cx="100" cy="100" r="86" fill="none" stroke="#1E8A47" stroke-width="14" stroke-linecap="round" stroke-dasharray="367 541" transform="rotate(-90 100 100)"/>
-          </svg>
-          <div class="ring-center">
-            <div class="ring-left" data-i18n="left">Left</div>
-            <div class="ring-time">17:20</div>
-            <div class="ring-goal" data-i18n="timer_sub">Focused 8m / Goal 25m</div>
-          </div>
-        </div>
-        <div class="chip"><svg><use href="#leaf1" fill="#1E8A47"/></svg><span data-i18n="chip_finish">+5 min on finish</span></div>
-        <div class="spacer"></div>
-        <div class="btn-fill" data-i18n="pause">⏸ Pause</div>
-        <div class="txt-link" data-i18n="stop_reset">Stop &amp; reset</div>
-      </div>
-    </div>
-
-    <!-- Screen B: focus finished / harvested -->
-    <div class="screen" id="sc-b">
-      <div class="atop"><svg class="atop-logo"><use href="#sprout"/></svg><span class="atop-name" data-i18n="tab_focus">Focus</span></div>
-      <div class="fwrap2">
-        <div class="cam" style="border-color:var(--gold)"><div class="cam-inner" style="display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,214,10,.18),transparent 70%)"><svg width="70" height="70"><use href="#sprout"/></svg></div></div>
-        <div class="present"><span class="dot" style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></span><span style="color:var(--gold)" data-i18n="session_complete">Session complete!</span></div>
-        <div class="ring-wrap">
-          <svg width="268" height="268" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(19,36,26,0.10)" stroke-width="14"/>
-            <circle cx="100" cy="100" r="86" fill="none" stroke="#1E8A47" stroke-width="14" stroke-linecap="round" stroke-dasharray="541 541" transform="rotate(-90 100 100)"/>
-          </svg>
-          <div class="ring-center">
-            <div class="ring-done">✓ 25m</div>
-            <div class="ring-goal" style="margin-top:8px" data-i18n="focus_done">Focus done</div>
-          </div>
-        </div>
-        <div class="harvest-toast">
-          <div class="ht-ico">🌱</div>
-          <div><div class="ht-t1" data-i18n="harvested_t1">+5 min harvested</div><div class="ht-t2" data-i18n="harvested_t2">Usable time&nbsp; 18 → 23 min</div></div>
-        </div>
-        <div class="spacer"></div>
-        <div class="btn-fill" data-i18n="start_next">▶ Start next session</div>
-      </div>
-    </div>
-
-    <!-- Screen C: dashboard -->
-    <div class="screen" id="sc-c">
-      <div class="atop"><svg class="atop-logo"><use href="#sprout"/></svg><span class="atop-name" data-i18n="tab_dash">Dashboard</span></div>
-      <div class="dwrap">
-        <div class="card">
-          <div class="card-h"><svg viewBox="0 0 24 24"><path fill="#1E8A47" d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg><span data-i18n="cur_status">Current status</span></div>
-          <div class="grid2">
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#C08A12" d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6z"/></svg><div><div class="mv" style="color:var(--amber)" data-i18n="d_usable_v">23 min</div><div class="ml" data-i18n="usable_l">Usable time</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#1E8A47" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg><div><div class="mv" data-i18n="d_focus_v">92 min</div><div class="ml" data-i18n="focus_l">Focus today</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><use href="#leaf1" fill="#1E8A47"/></svg><div><div class="mv" style="color:var(--greenA)" data-i18n="d_earned_v">35 min</div><div class="ml" data-i18n="earned_l">Earned today</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#00897B" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg><div><div class="mv" data-i18n="d_done_v">7</div><div class="ml" data-i18n="done_l">Done today</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#1A73E8" d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><div><div class="mv" style="font-size:18px" data-i18n="d_win_v">3/6 left</div><div class="ml" data-i18n="win_l">This window</div></div></div>
-            <div class="mini"><svg class="mi" viewBox="0 0 24 24"><path fill="#C25E00" d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg><div><div class="mv" style="color:var(--orange)" data-i18n="d_streak_v">14 days</div><div class="ml" data-i18n="streak_l">Streak</div></div></div>
-          </div>
-        </div>
-        <div class="card" style="flex:1;display:flex;flex-direction:column">
-          <div class="card-h"><svg viewBox="0 0 24 24"><path fill="#1E8A47" d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg><span data-i18n="week_title">Focus this week</span></div>
-          <div class="wk">
-            <div class="wk-col"><div class="wk-bar" style="height:54px"></div><span class="wd">M</span></div>
-            <div class="wk-col"><div class="wk-bar" style="height:82px"></div><span class="wd">T</span></div>
-            <div class="wk-col"><div class="wk-bar" style="height:44px"></div><span class="wd">W</span></div>
-            <div class="wk-col"><div class="wk-bar" style="height:98px"></div><span class="wd">T</span></div>
-            <div class="wk-col"><div class="wk-bar" style="height:70px"></div><span class="wd">F</span></div>
-            <div class="wk-col"><div class="wk-bar hi" style="height:118px"></div><span class="wd" style="color:var(--greenA)">S</span></div>
-            <div class="wk-col"><div class="wk-bar" style="height:62px"></div><span class="wd">S</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Screen D: focus windows (24h dial) -->
-    <div class="screen" id="sc-d">
-      <div class="atop"><svg class="atop-logo"><use href="#sprout"/></svg><span class="atop-name" data-i18n="tab_windows">Focus windows</span>
-        <svg class="atop-ico" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg>
-      </div>
-      <div class="dialwrap">
-        <!-- weekly schedule grid (列=月〜日 × 縦=24h、色帯=時間帯ブロック) = 実装(WeekScheduleGrid) 準拠 -->
-        <div style="width:100%;margin-top:6px;">
-          <svg viewBox="0 0 388 236" width="100%" style="display:block;">
-            <!-- today column bg (Wed) -->
-            <rect x="128" y="20" width="52" height="216" fill="rgba(30,138,71,0.07)"/>
-            <!-- grid lines -->
-            <g stroke="rgba(19,36,26,0.11)" stroke-width="1">
-              <line x1="24" y1="20" x2="388" y2="20"/><line x1="24" y1="74" x2="388" y2="74"/>
-              <line x1="24" y1="128" x2="388" y2="128"/><line x1="24" y1="182" x2="388" y2="182"/>
-              <line x1="24" y1="236" x2="388" y2="236"/>
-              <line x1="24" y1="20" x2="24" y2="236"/><line x1="76" y1="20" x2="76" y2="236"/>
-              <line x1="128" y1="20" x2="128" y2="236"/><line x1="180" y1="20" x2="180" y2="236"/>
-              <line x1="232" y1="20" x2="232" y2="236"/><line x1="284" y1="20" x2="284" y2="236"/>
-              <line x1="336" y1="20" x2="336" y2="236"/><line x1="388" y1="20" x2="388" y2="236"/>
-            </g>
-            <!-- hour labels -->
-            <g fill="rgba(19,36,26,0.5)" font-size="11" font-family="Inter" text-anchor="end">
-              <text x="20" y="24">0</text><text x="20" y="78">6</text><text x="20" y="132">12</text>
-              <text x="20" y="186">18</text><text x="20" y="234">24</text>
-            </g>
-            <!-- weekday labels (Wed=今日を強調) -->
-            <g fill="rgba(19,36,26,0.5)" font-size="12" font-family="Inter" text-anchor="middle">
-              <text class="gday" x="50" y="14">M</text><text class="gday" x="102" y="14">T</text>
-              <text class="gday" x="154" y="14" fill="#1E8A47" font-weight="bold">W</text>
-              <text class="gday" x="206" y="14">T</text><text class="gday" x="258" y="14">F</text>
-              <text class="gday" x="310" y="14">S</text><text class="gday" x="362" y="14">S</text>
-            </g>
-            <!-- Morning Focus 06:00–08:00 (amber, Mon–Fri) -->
-            <g fill="#FFCA28" fill-opacity="0.92">
-              <rect x="27" y="74" width="46" height="18" rx="3"/><rect x="79" y="74" width="46" height="18" rx="3"/>
-              <rect x="131" y="74" width="46" height="18" rx="3"/><rect x="183" y="74" width="46" height="18" rx="3"/>
-              <rect x="235" y="74" width="46" height="18" rx="3"/>
-            </g>
-            <!-- Lunch 12:00–13:00 (green, Sat–Sun) -->
-            <g fill="#66BB6A" fill-opacity="0.92">
-              <rect x="287" y="128" width="46" height="9" rx="3"/><rect x="339" y="128" width="46" height="9" rx="3"/>
-            </g>
-            <!-- Evening Study 21:00–23:00 (blue, Mon–Fri) -->
-            <g fill="#42A5F5" fill-opacity="0.92">
-              <rect x="27" y="209" width="46" height="18" rx="3"/><rect x="79" y="209" width="46" height="18" rx="3"/>
-              <rect x="131" y="209" width="46" height="18" rx="3"/><rect x="183" y="209" width="46" height="18" rx="3"/>
-              <rect x="235" y="209" width="46" height="18" rx="3"/>
-            </g>
-          </svg>
-        </div>
-        <div class="blockcard">
-          <div class="bc-row">
-            <span class="bc-sw" style="background:#FFCA28"></span>
-            <div style="flex:1"><div class="bc-t1"><span data-i18n="mor_name">Morning Focus</span>　<span data-i18n="mor_time">06:00–08:00</span></div><div class="bc-t2" data-i18n="mor_sub">Focus 25m → 5m · max 6 · 4 blocked</div></div>
-            <svg class="bc-edit" viewBox="0 0 24 24"><path fill="rgba(255,255,255,0.4)" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>
-          </div>
-          <div class="bc-dvr"></div>
-          <div class="bc-legend">
-            <div class="bc-leg"><span class="bc-sw" style="background:#66BB6A"></span><span data-i18n="lunch">Lunch</span></div>
-            <div class="bc-leg"><span class="bc-sw" style="background:#42A5F5"></span><span data-i18n="evening">Evening Study</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Screen G: choose blocked apps -->
-    <div class="screen" id="sc-g">
-      <div class="atop"><svg class="atop-logo"><use href="#sprout"/></svg><span class="atop-name" data-i18n="tab_blocked">Blocked apps</span>
-        <svg class="atop-ico" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
-      </div>
-      <div class="applist">
-        <div class="ap-search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg><span data-i18n="search_apps">Search apps</span></div>
-        <div class="cat">
-          <div class="cat-h"><span class="cat-n" data-i18n="cat_social">Social</span><span class="cat-meta"><span data-i18n="n_selected3">3 selected</span></span><svg class="cat-cv" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></div>
-          <div class="approw"><span class="appico" style="background:linear-gradient(135deg,#f9a02c,#dd2a7b 55%,#8134af)">📷</span><div class="appmeta"><div class="appname">Instagram</div><div class="appuse" data-i18n="use_52">Today 52m</div></div><span class="sw on"></span></div>
-          <div class="approw"><span class="appico" style="background:#0A0A0A;border:1px solid #2c2c2c">𝕏</span><div class="appmeta"><div class="appname">X</div><div class="appuse" data-i18n="use_34">Today 34m</div></div><span class="sw on"></span></div>
-          <div class="approw"><span class="appico" style="background:#0A0A0A;border:1px solid #2c2c2c">🎵</span><div class="appmeta"><div class="appname">TikTok</div><div class="appuse" data-i18n="use_68">Today 1h 8m</div></div><span class="sw on"></span></div>
-        </div>
-        <div class="cat">
-          <div class="cat-h"><span class="cat-n" data-i18n="cat_video">Video</span><span class="cat-meta"><span data-i18n="n_selected2">2 selected</span></span><svg class="cat-cv" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></div>
-          <div class="approw"><span class="appico" style="background:#FF0000">▶</span><div class="appmeta"><div class="appname">YouTube</div><div class="appuse" data-i18n="use_41">Today 41m</div></div><span class="sw on"></span></div>
-          <div class="approw"><span class="appico" style="background:#0A0A0A;border:1px solid #2c2c2c;color:#E50914">N</span><div class="appmeta"><div class="appname">Netflix</div><div class="appuse" data-i18n="use_22">Today 22m</div></div><span class="sw on"></span></div>
-        </div>
-        <div class="cat">
-          <div class="cat-h"><span class="cat-n" data-i18n="cat_games">Games</span><span class="cat-meta"><span data-i18n="n_selected0">0 selected</span></span><svg class="cat-cv" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></div>
-          <div class="approw"><span class="appico" style="background:#5b3df5">🎮</span><div class="appmeta"><div class="appname">Puzzle Quest</div><div class="appuse" data-i18n="use_9">Today 9m</div></div><span class="sw"></span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Screen E: gentle lock -->
-    <div class="screen" id="sc-e">
-      <div class="lockwrap">
-        <div class="lock-orb"><svg><use href="#sprout"/></svg></div>
-        <div class="lock-h" data-i18n="b_title">Time to focus</div>
-        <div class="lock-p" data-i18n="b_body"><b>"Instagram"</b> is locked right now.<br>Focus to ripen some usable time.</div>
-        <div class="lock-badge"><svg viewBox="0 0 24 24"><path fill="#C08A12" d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6z"/></svg><span data-i18n="b_chip">Usable time 0 min</span></div>
-        <div class="spacer" style="flex:0"></div>
-        <div class="btn-fill" style="margin-top:30px" data-i18n="b_btn">▶ Focus &amp; ripen</div>
-        <div class="txt-link" data-i18n="b_home">Back to home</div>
-      </div>
-    </div>
-
-    <!-- Screen F: privacy / on-device -->
-    <div class="screen" id="sc-f">
-      <div class="atop"><svg class="atop-logo"><use href="#sprout"/></svg><span class="atop-name" data-i18n="tab_focus">Focus</span></div>
-      <div class="fwrap2">
-        <div class="cam"><div class="cam-inner"><svg viewBox="0 0 24 24"><path fill="#aeb6c2" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><div class="cam-bracket"></div></div></div>
-        <div class="present"><span class="dot"></span><span data-i18n="face_det">Face detected — judged on-device</span></div>
-        <div class="privcards">
-          <div class="privcard">
-            <svg viewBox="0 0 24 24"><path fill="#1E8A47" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-4-4 1.41-1.41L11 12.17l5.59-5.59L18 8z"/></svg>
-            <div><div class="pc1" data-i18n="pc1_t">On-device processing</div><div class="pc2" data-i18n="pc1_s">Judged locally with Google ML Kit</div></div>
-          </div>
-          <div class="privcard">
-            <svg viewBox="0 0 24 24"><path fill="#1E8A47" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 14l-4-4 1.41-1.41L11 12.17l5.59-5.59L18 8z"/></svg>
-            <div><div class="pc1" data-i18n="pc2_t">No image saved or sent</div><div class="pc2" data-i18n="pc2_s">Only "were you present" is logged</div></div>
-          </div>
-        </div>
-        <div class="spacer"></div>
-        <div class="txt-link" data-i18n="cam_note">Camera is used only to confirm presence</div>
-      </div>
-    </div>
-  </div><!-- /phone -->
-
-  <!-- Callouts -->
-  <!-- co1: Demo1 phone=right → callout left -->
-  <div class="callout side-left" id="co1">
-    <div class="callout-tag" data-i18n="co1_tag">When you can't put the phone down</div>
-    <div class="callout-ttl" data-i18n="co1_ttl">Focus first — <em>then</em> scroll</div>
-    <div class="callout-desc" data-i18n="co1_desc">Finish a focus session and earn usable minutes for social &amp; video apps.</div>
-  </div>
-  <!-- co2: Demo2 phone=left → callout right -->
-  <div class="callout side-right" id="co2">
-    <div class="callout-tag" data-i18n="co2_tag">Not sure it'll stick?</div>
-    <div class="callout-ttl" data-i18n="co2_ttl">Watch your progress <em>add up</em></div>
-    <div class="callout-desc" data-i18n="co2_desc">Usable time, focus today, streak &amp; weekly trends — all at a glance.</div>
-  </div>
-  <!-- co3: Demo3 phone=right → callout left -->
-  <div class="callout side-left" id="co3">
-    <div class="callout-tag" data-i18n="co3_tag">Study by day, relax at night</div>
-    <div class="callout-ttl" data-i18n="co3_ttl">Different rules <em>per time of day</em></div>
-    <div class="callout-desc" data-i18n="co3_desc">Paint the weekly grid — set a goal &amp; blocked apps for each window.</div>
-  </div>
-  <!-- co6: Demo4 phone=left → callout right -->
-  <div class="callout side-right" id="co6">
-    <div class="callout-tag" data-i18n="co4_tag">Don't want to block everything</div>
-    <div class="callout-ttl" data-i18n="co4_ttl">Pause <em>only</em> the apps you pick</div>
-    <div class="callout-desc" data-i18n="co4_desc">Choose social, video &amp; games by category. Everything else stays free.</div>
-  </div>
-  <!-- co4: Demo5 phone=right → callout left -->
-  <div class="callout side-left" id="co4">
-    <div class="callout-tag" data-i18n="co5_tag">Out of time, still tapping the icon</div>
-    <div class="callout-ttl" data-i18n="co5_ttl">At zero, it <em>locks itself</em></div>
-    <div class="callout-desc" data-i18n="co5_desc">Spent apps lock automatically — focus again to unlock them.</div>
-  </div>
-  <!-- co5: Demo6 phone=left → callout right -->
-  <div class="callout side-right" id="co5">
-    <div class="callout-tag" data-i18n="co6_tag">You can't fake it</div>
-    <div class="callout-ttl" data-i18n="co6_ttl">The camera <em>keeps you honest</em></div>
-    <div class="callout-desc" data-i18n="co6_desc">The timer moves only while you're present — real focus, no cheating. All on-device; no image saved or sent.</div>
-  </div>
-</div><!-- /phone-stage -->
-
-<!-- S5: FEATURES -->
-<div class="feat-scene" id="s5">
-  <div class="fwrap">
-    <div class="fhead" id="fh"><span class="fhead-lbl" data-i18n="feat_lbl">FEATURES</span><h2 data-i18n="feat_h">Everything to make it <em>stick</em></h2></div>
-    <div class="fgrid">
-      <div class="fcard" id="fc1"><div class="fcard-ico">🌱</div><div class="fcard-ttl" data-i18n="feat1_t">Reward Loop</div><div class="fcard-txt" data-i18n="feat1_d">Finish focus → harvest usable time for SNS &amp; video</div></div>
-      <div class="fcard" id="fc2"><div class="fcard-ico">👁️</div><div class="fcard-ttl" data-i18n="feat2_t">On-device Presence</div><div class="fcard-txt" data-i18n="feat2_d">Front camera checks presence — nothing saved or sent</div></div>
-      <div class="fcard" id="fc3"><div class="fcard-ico">🕒</div><div class="fcard-ttl" data-i18n="feat3_t">Time Windows</div><div class="fcard-txt" data-i18n="feat3_d">Different goals, rewards &amp; blocked apps per time of day</div></div>
-      <div class="fcard" id="fc4"><div class="fcard-ico">🎁</div><div class="fcard-ttl" data-i18n="feat4_t">Pre-leisure</div><div class="fcard-txt" data-i18n="feat4_d">Free minutes the moment a window starts</div></div>
-      <div class="fcard" id="fc5"><div class="fcard-ico">🔒</div><div class="fcard-ttl" data-i18n="feat5_t">Setting Lock</div><div class="fcard-txt" data-i18n="feat5_d">A cooldown stops you from loosening your own rules</div></div>
-      <div class="fcard" id="fc6"><div class="fcard-ico">📊</div><div class="fcard-ttl" data-i18n="feat6_t">Analytics</div><div class="fcard-txt" data-i18n="feat6_d">Trends, focus calendar &amp; your best hours to focus</div></div>
-    </div>
-  </div>
-</div>
-
-<!-- S6: CTA -->
-<div class="cta-scene" id="s6">
-  <div class="cta-glow"></div>
-  <div class="cta-inner">
-    <div class="cta-ttl" id="ct" data-i18n="cta_ttl">Let your effort ripen.<br><em>Starting today.</em></div>
-    <button class="cta-btn" id="cb">
-      <svg viewBox="0 0 24 24" fill="#FFFFFF"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.4l2.651 1.535a1 1 0 0 1 0 1.73l-2.651 1.535-2.535-2.535 2.535-2.265zM5.864 2.658L16.8 8.99l-2.302 2.302-8.635-8.635z"/></svg>
-      <div class="cta-btn-txt"><span class="cta-get" data-i18n="cta_get">GET IT ON</span><span class="cta-gp">Google Play</span></div>
-    </button>
-    <div class="cta-note" id="cn" data-i18n="cta_note">Free · Android 8.0+ · On-device · No account</div>
-  </div>
-</div>
-
-<!-- i18n: ?lang=xx で全テキストを差し替え。共有UI語=store-images-i18n.js / 宣伝文=promo-i18n.js。既定(en)はHTMLのまま -->
-<script src="store-images-i18n.js"></script>
-<script src="promo-i18n.js"></script>
+<div id="film"></div>
+<script src="store-images-app-strings.js"></script>
+<script src="store-art.js"></script>
 <script>
-(function () {
-  var lang = new URLSearchParams(location.search).get('lang') || 'en';
-  var shared = (window.STORE_I18N && window.STORE_I18N[lang]) || null;
-  var promo = (window.PROMO_I18N && window.PROMO_I18N[lang]) || null;
-  if (!shared && !promo) return;
-  var dict = Object.assign({}, shared || {}, promo || {});
-  document.documentElement.setAttribute('lang', lang);
-  if (lang === 'ar') document.documentElement.setAttribute('dir', 'rtl');
-  var fam = {
-    ja: "'Inter','Noto Sans JP',sans-serif", ko: "'Inter','Noto Sans KR',sans-serif",
-    zh: "'Inter','Noto Sans SC',sans-serif", hi: "'Inter','Noto Sans Devanagari',sans-serif",
-    ar: "'Noto Sans Arabic','Inter',sans-serif"
-  };
-  if (fam[lang]) document.body.style.fontFamily = fam[lang];
-  document.querySelectorAll('[data-i18n]').forEach(function (el) {
-    var k = el.getAttribute('data-i18n');
-    if (dict[k] != null) el.innerHTML = dict[k];
+document.documentElement.lang = LANG === 'zh-TW' ? 'zh-Hant' : LANG;
+const RTL = ['ar'].includes(LANG);
+if (RTL) { document.documentElement.dir = 'rtl'; document.body.classList.add('rtl'); }
+
+const DUR = 28, FPS = 30, XF = .5;
+// [id, start, end] in seconds, on bar lines (2 s); neighbours cross-fade over XF around the cut.
+const SCENES = [['sBlock', 0, 4], ['sFocus', 4, 10], ['sQuiz', 10, 16], ['sReward', 16, 22], ['sCta', 22, DUR]];
+const H = 886; // the phone's height in dp
+
+// ─────────────── time ───────────────
+const pr = (x, a, b) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.9; return x <= 0 ? 0 : 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const put = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; };
+const rise = (el, u, at, dy = 40) => { const k = eo(pr(u, at, at + .7)); put(el, k, `translateY(${(1 - k) * dy}px)`); };
+const pop = (el, u, at, from = .6) => { const k = back(pr(u, at, at + .5)); put(el, pr(u, at, at + .2), `scale(${from + (1 - from) * k})`); };
+
+// ─────────────── pieces ───────────────
+const cap = (h, p) => `<div class="cap2"><h1>${h}</h1><p>${esc(p)}</p></div>`;
+const phone = layers => `<div class="vdev"><div class="scr"><div class="cam"></div>${layers.map(([cls, html]) => `<div class="lay ${cls}">${html}</div>`).join('')}</div></div>`;
+// A card beside the phone: `x` px in from the outer edge of the canvas on the phone's side.
+const side = (x, y, inner, extra = '') => `<div class="pf" style="${RTL ? 'left' : 'right'}:${x}px;top:${y}px;${extra}">${inner}</div>`;
+const plus = n => '+' + t('sliderMinutes', { min: n });
+const eqCard = (lhs, n) => `<div class="float glow-gold" style="padding:22px 34px;border-radius:36px"><div class="eq"><span class="lhs" style="font-size:56px">${esc(lhs)}</span>${mi('east', 'font-size:48px')}<span class="big gold-em em" style="font-size:86px">${esc(plus(n))}</span></div></div>`;
+const APPS = [['forum', 'linear-gradient(135deg,#FF6CA8,#9B5CFF)', 1], ['play_arrow', 'linear-gradient(135deg,#FF5A4E,#C51F3A)', 1], ['sports_esports', 'linear-gradient(135deg,#4DA8FF,#3354FF)', 1],
+  ['photo_camera', 'linear-gradient(135deg,#FFB347,#FF7A00)', 0], ['music_note', 'linear-gradient(135deg,#5EE7A0,#139B5C)', 0], ['mail', 'linear-gradient(135deg,#9AA9FF,#5466E8)', 0],
+  ['map', 'linear-gradient(135deg,#7BD8F0,#2C8FB8)', 0], ['calculate', 'linear-gradient(135deg,#C0C4C9,#6D737A)', 0]];
+const home = () => `<div class="home">${statusBar('20:31')}<div class="clock">20:31</div>
+  <div class="grid4">${APPS.map(([i, bg, locked], n) => `<span class="ic${n === 0 ? ' tap' : ''}" style="background:${bg}">${mi(i)}${locked ? `<span class="lk">${mi('lock')}</span>` : ''}</span>`).join('')}</div>
+  <div class="dock"></div><span class="ripple"></span></div>`;
+const feed = () => `<div class="feed"><div class="bar">${mi('forum', 'font-size:30px;color:#FF6CA8')}<i style="width:120px;height:14px;border-radius:7px;background:#2c2f36;display:block;margin-bottom:8px"></i></div>
+  ${['linear-gradient(135deg,#3a2b5c,#1f4a6b)', 'linear-gradient(135deg,#5c3a2b,#6b5a1f)', 'linear-gradient(135deg,#2b5c44,#1f2f6b)'].map(bg => `<div class="post"><i style="width:40%;margin:0"></i><div class="img" style="background:${bg}"></div><i style="width:80%"></i><i style="width:55%"></i></div>`).join('')}</div>`;
+const LOOP = `<span class="step">${mi('center_focus_strong', 'background:rgba(52,199,89,.18);color:var(--primary)')}${esc(t('activityFocus'))} · ${esc(t('activityQuiz'))}</span>
+  <span class="arrow">${mi('east', 'font-size:44px')}</span>
+  <span class="step">${mi('savings', 'background:rgba(255,214,10,.16);color:var(--gold)')}${esc(t('onboardingFlowReward'))}</span>
+  <span class="arrow">${mi('east', 'font-size:44px')}</span>
+  <span class="step">${mi('lock_open', 'background:rgba(64,196,255,.16);color:var(--info)')}${esc(t('onboardingFlowUnlock'))}</span>`;
+const PLAY_SVG = `<svg viewBox="0 0 24 24"><path fill="#04140A" d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.4l2.651 1.535a1 1 0 0 1 0 1.73l-2.651 1.535-2.535-2.535 2.535-2.265zM5.864 2.658L16.8 8.99l-2.302 2.302-8.635-8.635z"/></svg>`;
+
+let html = [[60, 120, 30, 20], [1820, 160, 24, -30], [1000, 980, 22, 60, '#F2A9C0'], [880, 60, 18, 10], [1860, 900, 26, -50]].map(p => PETAL(...p)).join('');
+// 1 A blocked app: tapping it brings up the block screen (no usable time, words or focus to earn some).
+html += `<section class="scene" id="sBlock">${cap(C.h4, C.s4)}${phone([['', home()], ['block-over', blockScreen(H)]])}</section>`;
+// 2 Focus: the camera sees you, the ring fills, and finishing adds +5 min.
+html += `<section class="scene" id="sFocus">${cap(C.h2, C.s2)}${phone([['run', focusActive(H)], ['done', focusDone(H)]])}
+  ${side(70, 210, `<div class="float glow-green ondev" style="padding:22px 28px;max-width:420px"><div class="row">${mi('face', 'font-size:48px;color:var(--success)')}<div class="t" style="font-size:34px">${esc(C.onDevice)}</div></div></div>`)}
+  ${side(60, 820, eqCard(t('sliderMinutes', { min: FOCUS_MIN }), REWARD), 'z-index:7')}</section>`;
+// 3 Words: the right meaning, 10 of 10, +5 min.
+html += `<section class="scene" id="sQuiz">${cap(C.h3, C.s3)}${phone([['', quiz(H)]])}
+  ${side(70, 200, `<div class="float glow-green" style="padding:20px 30px"><div class="row">${mi('translate', 'font-size:46px;color:var(--primary)')}<div class="t" style="font-size:36px">${esc(C.words)}</div></div></div>`)}
+  ${side(60, 820, eqCard(t('blockEditorQuizCardsValue', { count: CARDS }), REWARD), 'z-index:7')}</section>`;
+// 4 The time adds up, the locks open, the app opens.
+html += `<section class="scene" id="sReward">${cap(C.h1, C.s1)}${phone([['', home() + feed()]])}
+  <div class="pf counter" style="top:700px;${RTL ? 'left:300px' : 'left:1160px'};width:461px;display:flex;justify-content:center">
+    <div class="float glow-gold" style="text-align:center;padding:24px 44px 28px;min-width:380px"><div class="k" style="font-size:32px">${mi('hourglass_bottom', 'font-size:32px;color:var(--amber);vertical-align:-5px')} ${esc(t('statusUsableTime'))}</div>
+    <div class="big gold-em em num" style="font-size:118px;margin-top:8px">${esc(t('sliderMinutes', { min: 0 }))}</div></div></div>
+  ${side(60, 300, `<span class="chipf c1">${mi('center_focus_strong', 'background:rgba(52,199,89,.18);color:var(--primary)')}<span class="gold-em em">${esc(plus(REWARD))}</span></span>`)}
+  ${side(60, 420, `<span class="chipf c2">${mi('translate', 'background:rgba(52,199,89,.18);color:var(--primary)')}<span class="gold-em em">${esc(plus(REWARD))}</span></span>`)}</section>`;
+// 5 The close: the name, the line, the loop, Google Play.
+html += `<section class="scene" id="sCta"><div class="cta"><div class="row">${LOGO(210)}<b>${esc(t('appTitle'))}</b></div>
+  <div class="tag"><span class="gold-em em">${esc(C.tagline)}</span></div><div class="loop">${LOOP}</div>
+  <div class="play">${PLAY_SVG}Google Play</div></div></section>`;
+document.getElementById('film').innerHTML = html;
+
+// ─────────────── the moves ───────────────
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const RING_C = 2 * Math.PI * 123;
+const DRAW = {
+  sBlock(u, s) {
+    rise($('h1', s), u, .1); rise($('p', s), u, .35);
+    rise($('.vdev', s), u, 0, 60);
+    const tile = $('.tap', s), rip = $('.ripple', s);
+    tile.style.transform = `scale(${1 - .1 * Math.sin(Math.PI * pr(u, 1, 1.25))})`;
+    const r = pr(u, 1.05, 1.5);
+    put(rip, r > 0 && r < 1 ? .55 * (1 - r) : 0, `scale(${.4 + 1.8 * r})`);
+    const k = eo(pr(u, 1.25, 1.75));
+    put($('.block-over', s), pr(u, 1.25, 1.4), `translateY(${(1 - k) * 100}%)`);
+  },
+  sFocus(u, s) {
+    rise($('h1', s), u, .1); rise($('p', s), u, .35);
+    const p = eio(pr(u, .5, 4.1));
+    $('.run .ring circle:last-of-type', s).setAttribute('stroke-dasharray', `${RING_C * p} ${RING_C}`);
+    $('.run .ring .num', s).textContent = mmss(FOCUS_MIN * 60 * (1 - p));
+    $('.run .ring .det', s).textContent = t('focusProgressDetail', { focused: fm(Math.floor(FOCUS_MIN * p)), target: FOCUS_MIN });
+    put($('.done', s), pr(u, 4.2, 4.5));
+    pop($('.done .reward', s), u, 4.4, .5);
+    pop($('.ondev', s), u, 1, .6);
+    $('.ondev', s).style.opacity = Math.min(pr(u, 1, 1.2), 1 - pr(u, 4, 4.25)); // gone before the finish screen
+    pop($('.pf:last-of-type .float', s), u, 4.9, .5);
+  },
+  sQuiz(u, s) {
+    rise($('h1', s), u, .1); rise($('p', s), u, .35);
+    const opts = $$('.opt', s), answered = u >= 2;
+    opts.forEach((o, i) => {
+      const right = o.dataset.right === '1';
+      o.className = 'opt' + (answered ? (right ? ' ok' : ' dim') : '');
+      $('.material-icons', o) && ($('.material-icons', o).style.opacity = answered && right ? 1 : 0);
+      rise(o, u, .3 + i * .125, 24);
+    });
+    $('.qprog', s).textContent = t('quizProgress', { done: answered ? CARDS : CARDS - 1, total: CARDS });
+    $('.lp b', s).style.width = `${90 + 10 * eo(pr(u, 2, 2.4))}%`;
+    pop($('.pf .float', s), u, .9, .6);
+    pop($('.pf:last-of-type .float', s), u, 2.75, .5);
+  },
+  sReward(u, s) {
+    rise($('h1', s), u, .1); rise($('p', s), u, .35);
+    pop($('.c1', s), u, .5, .5);
+    pop($('.c2', s), u, 1, .5);
+    const n = u < 1.25 ? (u < .75 ? 0 : REWARD) : REWARD * 2;
+    $('.counter .num', s).textContent = t('sliderMinutes', { min: n });
+    const bump = Math.max(Math.sin(Math.PI * pr(u, .75, 1.05)), Math.sin(Math.PI * pr(u, 1.25, 1.55)));
+    put($('.counter .float', s), 1 - pr(u, 3.1, 3.3), `scale(${1 + .08 * bump})`);
+    $$('.lk', s).forEach((lk, i) => {
+      const open = u >= 2 + i * .125;
+      lk.classList.toggle('open', open);
+      $('.material-icons', lk).textContent = open ? 'lock_open' : 'lock';
+      lk.style.transform = `scale(${1 + .45 * Math.sin(Math.PI * pr(u, 2 + i * .125, 2.25 + i * .125))})`;
+    });
+    const tile = $('.tap', s), rip = $('.ripple', s);
+    tile.style.transform = `scale(${1 - .1 * Math.sin(Math.PI * pr(u, 3, 3.25))})`;
+    const r = pr(u, 3.05, 3.5);
+    put(rip, r > 0 && r < 1 ? .55 * (1 - r) : 0, `scale(${.4 + 1.8 * r})`);
+    const k = eo(pr(u, 3.25, 3.75));
+    put($('.feed', s), pr(u, 3.25, 3.4), `scale(${.15 + .85 * k})`);
+    put($('.c1', s).parentElement, 1 - pr(u, 3.1, 3.3)); put($('.c2', s).parentElement, 1 - pr(u, 3.1, 3.3));
+  },
+  sCta(u, s) {
+    pop($('.row', s), u, .25, .8);
+    rise($('.tag', s), u, .5);
+    $$('.step, .arrow', s).forEach((el, i) => pop(el, u, .9 + i * .1, .6));
+    pop($('.play', s), u, 1.75, .7);
+  },
+};
+
+function render(time) {
+  SCENES.forEach(([id, start, end], i) => {
+    const a = Math.min(i === 0 ? 1 : pr(time, start - XF / 2, start + XF / 2), i === SCENES.length - 1 ? 1 : 1 - pr(time, end - XF / 2, end + XF / 2));
+    const s = document.getElementById(id);
+    s.style.display = a > 0 ? 'block' : 'none';
+    if (a <= 0) return;
+    s.style.opacity = a;
+    DRAW[id](time - start, s);
   });
-  if (dict.wd) {
-    var wd = dict.wd.split('|');
-    var fill = function (sel) {
-      var n = 0;
-      document.querySelectorAll(sel).forEach(function (el) { if (wd[n] != null) el.textContent = wd[n]; n++; });
-    };
-    fill('.wk .wd');   // 週次チャート(sc-c)
-    fill('.gday');     // 週間グリッド(sc-d)
+  // The petals drift the whole film long.
+  $$('#film > .petal').forEach((p, i) => { p.style.translate = `${Math.sin(time * .4 + i) * 20}px ${(time * (6 + i * 2)) % 60 - 30}px`; });
+}
+
+// A line shrinks until it fits `max` px (or its own width).
+function fitLine(el, min, max) {
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > (max || el.clientWidth) + 1 && size > min) { size -= 1; el.style.fontSize = size + 'px'; }
+}
+
+window.READY = (async () => {
+  await document.fonts.ready;
+  await new Promise(r => setTimeout(r, 300));
+  $$('.scene').forEach(s => s.style.display = 'block');
+  // The quiz starts unanswered: the right meaning is marked, the progress label found.
+  const q = $('#sQuiz');
+  $$('.opt', q).forEach(o => { o.dataset.right = o.classList.contains('ok') ? '1' : '0'; });
+  $('.ui b', q).classList.add('qprog');
+  // Captions: headline lines never wrap and fit the column; the whole fits the height.
+  $$('.cap2').forEach(box => {
+    const h = $('h1', box), p = $('p', box);
+    let a = 104, b = 40;
+    while (h.scrollWidth > box.clientWidth + 1 && a > 56) { a -= 2; h.style.fontSize = a + 'px'; }
+    while (h.offsetHeight + p.offsetHeight + 34 > 820 && a > 56) { a -= 2; b = Math.max(30, b - .6); h.style.fontSize = a + 'px'; p.style.fontSize = b + 'px'; }
+  });
+  $$('.ondev').forEach(card => { const l = $('.t', card); for (let n = 0; n < 30 && card.scrollWidth > card.clientWidth + 1; n++) l.style.fontSize = parseFloat(getComputedStyle(l).fontSize) * .96 + 'px'; });
+  $$('#sReward .rnum, #sFocus .rnum').forEach(el => fitLine(el, 40, el.parentElement.clientWidth - 32));
+  fitLine($('#sCta .tag'), 40, 1700);
+  // The usable-time counter ends on its longest value (2 × reward): fit that inside the card's text box with room to spare.
+  const cnum = $('#sReward .counter .num');
+  cnum.textContent = t('sliderMinutes', { min: REWARD * 2 });
+  fitLine(cnum, 56, cnum.clientWidth - 12);
+  const loop = $('#sCta .loop');
+  for (let size = 34; loop.scrollWidth > 1760 && size > 22; size -= .5) $$('.step', loop).forEach(el => el.style.fontSize = size + 'px');
+  // The feed opens from the tapped tile.
+  const scr = $('#sReward .scr').getBoundingClientRect(), tile = $('#sReward .tap').getBoundingClientRect();
+  $('#sReward .feed').style.transformOrigin = `${(tile.left + tile.width / 2 - scr.left) / 1.05}px ${(tile.top + tile.height / 2 - scr.top) / 1.05}px`;
+  for (const id of ['sBlock', 'sReward']) {
+    const sc = $(`#${id} .scr`).getBoundingClientRect(), tl = $(`#${id} .tap`).getBoundingClientRect(), rip = $(`#${id} .ripple`);
+    Object.assign(rip.style, { left: `${(tl.left - sc.left) / 1.05}px`, top: `${(tl.top - sc.top) / 1.05}px` });
   }
+  $$('.scene').forEach(s => s.style.display = 'none');
+  render(0);
+  return { duration: DUR, fps: FPS };
 })();
-</script>
-<script>
-const $=id=>document.getElementById(id);
-let T=[],t0=0,idx=0,tmr=null;
-function at(ms,fn){T.push([ms,fn])}
 
-function screen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show')}
-function phonePos(p){$('ph').classList.remove('left','right');if(p)$('ph').classList.add(p)}
-function showCo(n){$('co'+n).classList.add('show')}
-function hideCos(){[1,2,3,4,5,6].forEach(n=>$('co'+n).classList.remove('show'))}
-
-function reset(){
-  clearTimeout(tmr);T=[];idx=0;
-  $('ps').classList.remove('show');
-  ['s1','s2','s3'].forEach(id=>$(id).classList.remove('show'));
-  $('s5').classList.remove('show');
-  $('s6').classList.remove('show');
-  ['ib','it','iv','ip','ph2','pc','sh3','st1','st2','st3','st4'].forEach(id=>$(id).classList.remove('show'));
-  ['fh','fc1','fc2','fc3','fc4','fc5','fc6','ct','cb','cn'].forEach(id=>$(id).classList.remove('show'));
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
-  hideCos();
-}
-
-function buildTimeline(){
-  let t=0;
-
-  // S1 イントロ: ロゴ→タグライン→価値メッセージ（なぜ使うか＝問題→解決）(3.0s)
-  at(t,()=>$('s1').classList.add('show'));
-  at(t+80,()=>$('ib').classList.add('show'));
-  at(t+380,()=>$('it').classList.add('show'));
-  at(t+760,()=>$('iv').classList.add('show'));
-  at(t+1300,()=>$('ip').classList.add('show'));
-  at(t+2750,()=>$('s1').classList.remove('show'));
-  t+=3000;
-
-  // 実機画面プレゼン: 端末は左右交互・文字は反対側に大きく（各機能を使い場面で見せる）
-
-  // 1: コア＝集中して自由時間を収穫（端末右／文字左。動→完了→収穫。5.2s）
-  at(t,()=>{$('ps').classList.add('show');phonePos('right');screen('sc-a')});
-  at(t+350,()=>showCo(1));
-  at(t+2800,()=>screen('sc-b'));
-  at(t+4900,()=>hideCos());
-  t+=5200;
-
-  // 2: ダッシュボード（端末左／文字右。4s）
-  at(t,()=>{phonePos('left');screen('sc-c')});
-  at(t+350,()=>showCo(2));
-  at(t+3700,()=>hideCos());
-  t+=4000;
-
-  // 3: 時間帯設定（端末右／文字左。4s）
-  at(t,()=>{phonePos('right');screen('sc-d')});
-  at(t+350,()=>showCo(3));
-  at(t+3700,()=>hideCos());
-  t+=4000;
-
-  // 4: 禁止アプリを選ぶ（端末左／文字右。4s）
-  at(t,()=>{phonePos('left');screen('sc-g')});
-  at(t+350,()=>showCo(6));
-  at(t+3700,()=>hideCos());
-  t+=4000;
-
-  // 5: やさしいロック（端末右／文字左。4s）
-  at(t,()=>{phonePos('right');screen('sc-e')});
-  at(t+350,()=>showCo(4));
-  at(t+3700,()=>hideCos());
-  t+=4000;
-
-  // 6: プライバシー（端末左／文字右。4s）
-  at(t,()=>{phonePos('left');screen('sc-f')});
-  at(t+350,()=>showCo(5));
-  at(t+3700,()=>{hideCos();$('ps').classList.remove('show')});
-  t+=4000;
-
-  // S6: CTA
-  at(t,()=>$('s6').classList.add('show'));
-  at(t+200,()=>$('ct').classList.add('show'));
-  at(t+550,()=>$('cb').classList.add('show'));
-  at(t+850,()=>$('cn').classList.add('show'));
-}
-
-function run(){
-  if(idx>=T.length)return;
-  const[delay,fn]=T[idx];
-  const wait=Math.max(0,delay-(Date.now()-t0));
-  tmr=setTimeout(()=>{fn();idx++;run()},wait);
-}
-
-function start(){reset();buildTimeline();idx=0;t0=Date.now();run()}
-window.addEventListener('load',()=>start());
+// Opened in a browser: play it, or hold one moment with ?t=seconds.
+if (!navigator.webdriver) READY.then(() => {
+  const hold = new URLSearchParams(location.search).get('t');
+  if (hold !== null) return render(+hold);
+  const t0 = performance.now();
+  const tick = () => { render((performance.now() - t0) / 1000 % DUR); requestAnimationFrame(tick); };
+  tick();
+});
 </script>
 </body>
 </html>

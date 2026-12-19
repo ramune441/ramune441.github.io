@@ -1,0 +1,26 @@
+// Ripen store image copy (español), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["es"] = {
+  tagline: "Que tu esfuerzo dé fruto.",
+  fgLine: "Concéntrate o aprende palabras para ganar tiempo de apps.",
+  h1: "Gánate tu\n<em>tiempo de scroll.</em>",
+  s1: "Concéntrate o repasa palabras en inglés y gana tiempo para las apps bloqueadas.",
+  h2: "Cada sesión\n<em>tiene premio.</em>",
+  s2: "Completa 25 minutos y gana 5. Si te alejas de la cámara, el temporizador se detiene.",
+  onDevice: "Detección facial en el dispositivo",
+  h3: "Aprende palabras,\n<em>gana tiempo.</em>",
+  s3: "Acierta 10 y gana 5 minutos. Más de 10.000 palabras del A1 al C2, TOEIC y más.",
+  words: "+10.000 palabras",
+  h4: "¿Sin tiempo?\nApps <em>cerradas.</em>",
+  s4: "Dentro de tus ventanas, las apps bloqueadas solo se abren mientras te quede tiempo.",
+  h5: "Tu semana,\n<em>tus reglas.</em>",
+  s5: "Dibuja ventanas en una cuadrícula semanal, cada una con sus apps y recompensas.",
+  freeOutside: "Sin límites fuera de tus ventanas",
+  h6: "Mira cómo\n<em>crece tu foco.</em>",
+  s6: "Concentración, rachas y tus horas de más foco: 30 días de un vistazo.",
+  h7: "Blinda tu\n<em>voluntad.</em>",
+  s7: "Para cambiar una regla bloqueada, programa el desbloqueo y espera de 1 a 30 días.",
+  h8: "Todo se queda\n<em>en tu teléfono.</em>",
+  s8: "La cámara solo comprueba que estás ahí. Nunca se guardan ni se envían imágenes.",
+  privacy: ["Detección facial en el dispositivo", "Sin guardar ni enviar imágenes", "Sin crear cuenta", "Sin envío de analíticas"],
+};

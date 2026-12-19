@@ -1,0 +1,26 @@
+// Ripen store image copy (Tiếng Việt), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["vi"] = {
+  tagline: "Để nỗ lực đơm hoa kết trái.",
+  fgLine: "Tập trung hoặc học từ vựng để kiếm giờ dùng app.",
+  h1: "Giờ lướt mạng,\n<em>tự tay kiếm lấy.</em>",
+  s1: "Xong một phiên tập trung hoặc một lượt từ vựng là có giờ dùng app bị chặn.",
+  h2: "Mỗi lần tập trung\n<em>đều được đền đáp.</em>",
+  s2: "Xong 25 phút, nhận 5 phút. Rời khỏi camera là đồng hồ dừng ngay.",
+  onDevice: "Nhận diện khuôn mặt trên máy",
+  h3: "Học từ vựng,\n<em>kiếm thời gian.</em>",
+  s3: "Đúng 10 câu, nhận 5 phút. Hơn 10.000 từ CEFR A1–C2, TOEIC và nhiều hơn nữa.",
+  words: "10.000+ từ",
+  h4: "Hết giờ rồi?\nApp <em>khóa lại.</em>",
+  s4: "Trong khung giờ tập trung, app bị chặn chỉ mở khi bạn vẫn còn thời gian.",
+  h5: "Tuần của bạn,\n<em>luật của bạn.</em>",
+  s5: "Vẽ khung giờ trên lưới tuần, mỗi khung có app và phần thưởng riêng.",
+  freeOutside: "Ngoài khung giờ, không giới hạn",
+  h6: "Nhìn sự tập trung\n<em>lớn dần lên.</em>",
+  s6: "Thời gian tập trung, chuỗi ngày và giờ bạn dễ tập trung nhất — 30 ngày trong một màn hình.",
+  h7: "Khóa chặt\n<em>quyết tâm.</em>",
+  s7: "Muốn đổi quy tắc đã khóa, bạn phải hẹn mở khóa và chờ 1–30 ngày.",
+  h8: "Tất cả chỉ ở\n<em>trên máy bạn.</em>",
+  s8: "Camera chỉ kiểm tra bạn có mặt. Không hình ảnh nào được lưu hay gửi đi.",
+  privacy: ["Nhận diện khuôn mặt trên máy", "Không lưu, không gửi hình ảnh", "Không cần tài khoản", "Không gửi dữ liệu phân tích"],
+};

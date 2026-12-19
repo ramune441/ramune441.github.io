@@ -1,0 +1,26 @@
+// Ripen store image copy (français), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["fr"] = {
+  tagline: "Faites mûrir vos efforts.",
+  fgLine: "Concentrez-vous ou apprenez des mots pour gagner du temps d’appli.",
+  h1: "Gagnez votre\n<em>temps d’écran.</em>",
+  s1: "Finissez une session ou une série de mots anglais pour gagner du temps d’appli.",
+  h2: "Chaque effort\n<em>porte ses fruits.</em>",
+  s2: "25 minutes terminées, 5 minutes gagnées. Quittez la caméra et le minuteur s’arrête.",
+  onDevice: "Détection du visage sur l’appareil",
+  h3: "Des mots appris,\n<em>du temps gagné.</em>",
+  s3: "10 bonnes réponses, 5 minutes gagnées. Plus de 10 000 mots du A1 au C2, TOEIC et plus.",
+  words: "10 000+ mots",
+  h4: "Plus de temps ?\nTout <em>reste fermé.</em>",
+  s4: "Pendant vos plages, les applis bloquées ne s’ouvrent que s’il vous reste du temps.",
+  h5: "Votre semaine,\n<em>vos règles.</em>",
+  s5: "Dessinez vos plages sur une grille hebdo, chacune avec ses applis et ses récompenses.",
+  freeOutside: "Aucune limite hors de vos plages",
+  h6: "Voyez vos\n<em>progrès mûrir.</em>",
+  s6: "Concentration, séries et heures fortes : vos 30 derniers jours d’un coup d’œil.",
+  h7: "Verrouillez\n<em>vos résolutions.</em>",
+  s7: "Une règle verrouillée ? Programmez le déverrouillage, puis attendez 1 à 30 jours.",
+  h8: "Tout reste\n<em>sur votre téléphone.</em>",
+  s8: "La caméra vérifie seulement votre présence. Aucune image n’est enregistrée ni envoyée.",
+  privacy: ["Détection du visage sur l’appareil", "Aucune image enregistrée ni envoyée", "Aucun compte requis", "Aucune donnée d’analyse envoyée"],
+};

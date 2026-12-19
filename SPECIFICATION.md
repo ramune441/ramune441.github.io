@@ -19,15 +19,14 @@ Ramune の Chrome 拡張・Android アプリ・Web サービスの LP・使い�
 - GitHub Pages は 301 を返せない。移転は meta refresh＋JS の転送ページで代用する。
 - 問い合わせ・アンケート・プライバシーポリシー・利用規約は 1 つの URL を `?lang=` で切り替えるため、検索エンジンと JS を動かさないクローラが読むのは既定言語の本文だけ。
 - 英語・日本語以外の訳はネイティブの校正を通していない。
-- Ripen アプリの表示は 12 言語。LP の残り 8 言語は英語の画像・動画を使う。
 
 ## 残タスク
 - Search Console で SendReady LP の fr / de / ko / zh / id / hi / ar / zh-TW / vi / th / bn / it / nl / pl / ru / tr のインデックス登録をリクエストする（en・ja・es・pt はリクエスト済み。1 日の上限があるので数件ずつ）。続けて、新しく増えた言語別ページ（ポータル・SubDuo・Ripen・足あとメーカー・SendReady の使い方）も同じようにリクエストする。
 - Search Console で `sitemap.xml` を送信し直し、「取得できませんでした」が消えるか確かめる（ファイルは正しい XML で、載せた URL はすべて実在・インデックス可能・canonical 一致）。
 - SubDuo のストア掲載文（`subduo/store-listing.json`）のプライバシーポリシー URL に各言語の `?lang=<lang>` を付ける。
 - SubDuo の読み上げ（🔊）は Chrome の Google オンライン音声だと文字列を Google が処理する。拡張の仕様の「外部へ送らない」とプライバシーポリシーのどちらに揃えるか決める。
-- Ripen のストア掲載文・画像・動画を LP に揃える（単語クイズ・使用状況アクセスとユーザー補助が必須になったこと）。
-- FormPilot の古いYouTube動画（タイトルが「FormPilot」「FormPilot ver2」「FormPilot v1.4.0」のもの。現行は `formpilot/youtube-story.json` の20本）を削除する。旧ストア掲載の20本はストアの差し替えが審査を通ってから。
+- Ripen の宣伝動画 20 本（`ripen/images/promo/promo-<lang>.mp4`、サムネイルは同じ場所の `thumb-<lang>.jpg`）を YouTube に上げ、ID を `ripen/build-lp.mjs` の `VIDEOS` と spec/contract.md の動画 ID 表に入れて LP を作り直す。そのとき 8 言語（id・tr・vi・th・pl・nl・bn・zh-TW）の `video_lead` の「動画は英語／簡体字」の注記を消す。旧動画の `ripen/images/promo/audio/` と `ripen/promo.mp4` は差し替え後に消す。
+- FormPilot のストアの動画欄を `youtube-story.json` の20本に差し替える審査が通ったら、今ストアに出ている旧掲載の20本を YouTube から削除する（タイトルが「FormPilot」「FormPilot ver2」「FormPilot v1.4.0」の古い動画は削除済み）。
 
 ## 目次
 - [spec/product.md](spec/product.md) — ページを足す・変える、プロダクトごとの LP・素材の決まりを確かめるとき

@@ -50,6 +50,7 @@ Kura LP の言語別URLは `/kura/<lang>/`（`<lang>` はストア画像と同�
 | `attachment` | 任意。画像・動画・PDF・テキスト、25MB まで |
 | `botcheck` | ハニーポット（空であること） |
 - Origin は ramune441.github.io / charm-ly.com / cookpal-ai.com / localhost だけ許可。IP あたり毎時 5 件・毎日 20 件。
+- BAN は KV `RATE_LIMIT` のキー `ban:<IP>`（IPv6 は `/64` 単位で `ban:<先頭4組>::/64` も可）で持つ。該当する送信は 200 `{"success":true}` を返してメールを送らずに捨てる（再送を誘わないため）。値は理由のメモ。
 
 ## ストアへのリンクの utm
 - LP: `utm_source=sendready-lp&utm_medium=web&utm_campaign=<lang>`。ルートでその場で言語を変えたら `utm_campaign` も変える。

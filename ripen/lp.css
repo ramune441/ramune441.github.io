@@ -122,7 +122,8 @@ h2 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; color: var(--text); li
 .flow-item p { font-size: 13px; color: var(--text-sub); line-height: 1.65; }
 
 /* SHOWCASE */
-.showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.showcase { display: grid; grid-template-columns: 1fr minmax(0, 340px); gap: 64px; align-items: center; }
+.showcase.reverse { grid-template-columns: minmax(0, 340px) 1fr; }
 .showcase + .showcase { margin-top: 88px; }
 .showcase.reverse .showcase-img { order: -1; }
 .showcase-text h3 { font-size: clamp(22px,3vw,28px); font-weight: 800; color: var(--text); margin-bottom: 12px; line-height: 1.35; }
@@ -131,7 +132,8 @@ h2 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; color: var(--text); li
 .feat-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .feat-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--text-sub); line-height: 1.6; }
 .feat-list li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; margin-top: 9px; box-shadow: 0 0 6px rgba(52,199,89,0.6); }
-.showcase-img { border-radius: 16px; overflow: hidden; box-shadow: 0 18px 50px rgba(20,50,30,0.12), 0 0 0 1px var(--border); }
+/* The store screenshots are portrait (1080×1920): a phone-sized column beside the text. */
+.showcase-img { width: 100%; max-width: 340px; justify-self: center; border-radius: 26px; overflow: hidden; box-shadow: 0 24px 60px rgba(20,50,30,0.22), 0 0 0 1px var(--border); }
 .showcase-img img { width: 100%; display: block; }
 
 /* FEATURES */
@@ -190,8 +192,8 @@ footer { background: var(--bg); padding: 40px 24px; text-align: center; border-t
 @media (max-width: 768px) {
   .hero { padding: 96px 20px 0; }
   .hero-screenshot { max-width: 100%; border-radius: 12px 12px 0 0; }
-  .showcase { grid-template-columns: 1fr; gap: 32px; }
-  .showcase-img { order: -1; }
+  .showcase, .showcase.reverse { grid-template-columns: 1fr; gap: 32px; }
+  .showcase-img { order: -1; max-width: 300px; }
   .features-grid { grid-template-columns: 1fr; }
   .safety-grid { grid-template-columns: 1fr; }
   .flow-timeline { grid-template-columns: 1fr 1fr; gap: 32px; }

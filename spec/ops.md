@@ -7,7 +7,7 @@
 | サービス | 用途 | 認証 | 制約 |
 |---|---|---|---|
 | GitHub Pages | ホスティング | なし | 1 リポジトリ 1 サイト。301 不可 |
-| Cloudflare Workers `contact-api`（実装 `C:\Users\Warlo\MyProduct\Website\contact-api\`） | フォーム受信 → warload57@gmail.com へ通知（差出人 `contact@suredon.com`）、添付は R2 に置きリンクを送る | Cloudflare API トークン（グローバル CLAUDE.md） | 無料枠 10 万 req/日。メール 5MiB |
+| Cloudflare Workers `contact-api`（ローカルにソースはなく、正はデプロイ済みスクリプト。API `workers/scripts/contact-api/content/v2` で取り出して直し、同じバインディングで再アップロードする） | フォーム受信 → warload57@gmail.com へ通知（差出人 `contact@suredon.com`）、添付は R2 に置きリンクを送る | Cloudflare API トークン（グローバル CLAUDE.md） | 無料枠 10 万 req/日。メール 5MiB |
 | Google Analytics 4 / Google 広告 | 計測 | gtag.js | — |
 | Google Search Console / Bing Webmaster Tools | 検索の計測・URL 送信 | meta タグ（Bing は `BingSiteAuth.xml` も） | Bing の URL 送信は 1 日 100 件。Search Console のインデックス登録リクエストは 1 日数件で上限 |
 | IndexNow（`https://api.indexnow.org/indexnow`、Bing・Yandex 等へ通知） | 更新した URL の通知 | ルートのキーファイル `9eefbdc8fcbeed0e98d72998716f8861.txt`（中身はキーそのもの。消すと送信できない） | POST `{host, key, keyLocation, urlList}` |
@@ -37,6 +37,8 @@
 | SubDuo の追加言語動画 | `node subduo/build-promo-localized.mjs [lang…]` → `node --test subduo/promo-localized.test.mjs`（FFmpeg・FFprobe・Chrome・puppeteer-coreが必要） | 39.5秒・4K/30fpsのMP4とWebVTT。既存英語版のAAC BGMを再利用し、公開済みIDがある素材は再生成しない |
 | SubDuo の実操作プレビュー | 言語ごとに `SUBDUO_LANG=<lang> node subduo/capture-live-preview.mjs` → `SUBDUO_LANG=<lang> SUBDUO_DROP_FRAMES=1 node subduo/build-live-preview.mjs`、最後に `node --test subduo/live-preview.test.mjs subduo/live-sound.test.mjs` | 自作BGM・効果音つきの約40秒のMP4・WebVTT・出典・実操作と音量の検証情報（20言語、文言は `subduo/live-i18n.mjs`）。Chrome・実拡張とFFmpeg/FFprobeが必要。拡張の場所は `SUBDUO_EXT`、一時録画先は `SUBDUO_CAPTURE_DIR`（既定は `%LOCALAPPDATA%/subduo-live-preview/<lang>`、2倍密度のJPEGコマで約0.6GB/言語。`SUBDUO_DROP_FRAMES=1` で書き出し後に消す。OS一時フォルダはディスクの掃除で書き出し中に消されるので使わない）。試写は `SUBDUO_STILLS=秒,秒…`（静止画だけ）、音だけ直すときは `SUBDUO_AUDIO_ONLY=1`。注釈・効果音・速度調整は録画に記録した操作の時刻と位置から置くので、録り直しても手で合わせ直さない。テストは各言語のタイムライン（場面・注釈・文言）を組み直して書き出し時のハッシュと照合し、変わった言語だけ書き出し直しを求める（コマを残していれば録り直しは不要） |
 | SubDuo の実操作プレビューの投稿とストアの動画欄 | `node subduo/youtube-live.mjs metadata\|upload\|captions\|publish\|check [lang…]`（書き出し直した言語は先に `renew` で旧動画を `retired` へ移し、新しい動画の公開後に `retire` で旧動画を非公開にする） → ストアのプロフィールの Chrome（`--remote-debugging-port=9333`）で `node subduo/cws-listing.mjs [--cancel-review] [--package] [--images] [--submit]`（`--read` は確認のみ、`--from=<lang>` で途中の言語から再開）。審査待ちなら取り消し、拡張の版の ZIP を下書きに上げて20言語を確かめ、公開を確認した言語の動画と、`--images` なら各言語のスクリーンショット5枚（英語は全言語向けとマーキーも）を言語タブごとに入れて再読み込みで照合する。注意: 画像は上げた時点で下書きに入り「下書きとして保存」が押せないままになる。マーキーの削除には確認の窓が出る | `subduo/youtube-live.json` に動画ID・素材のSHA-256・字幕と公開の状態、採用URLは `subduo/youtube-store-videos.json`。`--submit` は20言語すべて公開済みのときだけ送る。注意: YouTube は既定で埋め込みが許可されず、oEmbed が403になる。`publish` で埋め込みを許可してから公開を確かめる。注意: YouTube のチェック中は保存直後の画面に「公開」と出ても非公開のまま戻る。再読み込みして公開を読み戻せた動画だけを公開済みにする |
+| Ripen ストア画像 | `node ripen/store-images-strings.mjs`（アプリの ARB から端末内の文言を取り込む。同階層の `ripen` アプリが必要）→ `node ripen/render-store-images.mjs [lang…]` → `node --test ripen/store-assets.test.mjs`（puppeteer-core と Chrome） | `ripen/images/store/<lang>/` の縦 1080×1920 を 8 枚とフィーチャー 1024×500、`ripen/images/promo/thumb-<lang>.jpg`。キャプションは `ripen/store-copy/<lang>.js`。浮かせた札が回答・タイマー・報酬・見出しに重なる、文字がはみ出す場合は失敗する。Console への上げ方は `ripen/images/store/UPLOAD.md` |
+| Ripen 宣伝動画 | 音を変えたら `python ripen/promo-audio.py` → `node ripen/record-promo.mjs [lang…]`（Chrome と FFmpeg。1 コマずつ描いて撮る。1 言語約 2 分） | `ripen/images/promo/promo-<lang>.mp4`（1920×1080・30fps・28 秒・20 言語。リポジトリには入れない）。字幕・札の文字の切れ・画面外があると録らずに失敗する |
 | Kura ストア画像 | `node kura/store-images-strings.mjs` → `node kura/render-store-images.mjs`（puppeteer-core と Chrome が必要） | `kura/images/store/<lang>/` |
 | Kura LP | `node kura/build-lp.mjs`（Node だけで動く）→ `node --test kura/lp.test.mjs`。形は `kura/lp-template.html`・`lp.css`・`lp.js`、文言は `kura/lp-i18n/<lang>.json`、法務 2 ページは `kura/legal-i18n/<lang>.json` を直す | `kura/index.html`（英語）と `kura/<lang>/index.html`、`kura/i18n-pp.js`・`i18n-delete.js` と法務 2 ページの日本語既定文、`sitemap.xml` の `kura-lp` の印の間 |
 | Kura LP の画像 | ストア画像を作り直したら `node kura/build-lp-images.mjs [lang…]` → `node --test kura/lp.test.mjs`（puppeteer-core と Chrome。古いとテストで失敗する） | `kura/images/lp/<lang>/` の WebP と `kura/images/lp/photos/` のサムネイル |
@@ -77,4 +79,5 @@
 ## 復旧
 - フォームが 400 `Invalid product` を返す: `contact-api` の許可リストにプロダクト名を足して Worker をデプロイする。
 - 問い合わせメールが届かない: Cloudflare Email Routing と Worker のログを見る。
+- 迷惑な送信者を BAN／解除する: KV `RATE_LIMIT`（namespace `8ab175f48594443aa43a1d5a59d3d5c7`）に `ban:<IP>` か `ban:<IPv6 先頭4組>::/64` を PUT／DELETE する。デプロイは要らない。
 - 検索に言語別ページが出ない: Search Console で `sitemap.xml` を再送信し、hreflang のエラーを確認する。

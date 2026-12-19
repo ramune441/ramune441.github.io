@@ -1,0 +1,26 @@
+// Ripen store image copy (简体中文), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["zh"] = {
+  tagline: "让努力，结出果实。",
+  fgLine: "专注或背单词，换取刷手机的时间。",
+  h1: "刷手机的时间，\n<em>靠努力来赚。</em>",
+  s1: "完成一次专注或一组英语单词，就能获得使用已屏蔽应用的时间。",
+  h2: "每一次专注，\n<em>都有回报。</em>",
+  s2: "专注满25分钟，奖励5分钟。离开镜头，计时就会暂停。",
+  onDevice: "人脸检测仅在本机",
+  h3: "背单词，\n<em>也能赚时间。</em>",
+  s3: "答对10题奖励5分钟。CEFR A1–C2 一万多个单词，还有托业和商务词汇。",
+  words: "1万+ 单词",
+  h4: "时间用完，\n应用<em>就打不开。</em>",
+  s4: "在专注时段内，被屏蔽的应用只能用你赚到的时间。用完了，就再去专注或背单词。",
+  h5: "每个时段，\n<em>规则不同。</em>",
+  s5: "在每周网格上画出时段，早晨、工作、晚上各有规则，时段外不受限制。",
+  freeOutside: "时段外不受限制",
+  h6: "积累的成果，\n<em>一目了然。</em>",
+  s6: "今日专注、连续天数、最容易专注的时段，近30天记录尽收眼底。",
+  h7: "给一时的冲动，\n<em>上一把锁。</em>",
+  s7: "开启设置锁定后，要改规则必须先预约解锁，再等待1–30天。",
+  h8: "记录和人脸检测，\n<em>都只在这台手机里。</em>",
+  s8: "摄像头只用来确认你在场，图像绝不保存，也不上传。",
+  privacy: ["人脸检测在本机完成", "不保存、不上传图像", "无需注册账号", "不发送分析数据"],
+};

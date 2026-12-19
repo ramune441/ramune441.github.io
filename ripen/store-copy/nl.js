@@ -1,0 +1,26 @@
+// Ripen store image copy (Nederlands), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["nl"] = {
+  tagline: "Laat je inzet rijpen.",
+  fgLine: "Focus of leer woorden en verdien app-tijd.",
+  h1: "Verdien je\n<em>scrolltijd.</em>",
+  s1: "Rond een focussessie of woordenreeks af en verdien tijd voor geblokkeerde apps.",
+  h2: "Elke focus\n<em>loont.</em>",
+  s2: "Focus 25 minuten, verdien er 5. Loop je weg van de camera, dan stopt de timer.",
+  onDevice: "Gezichtsdetectie op je toestel",
+  h3: "Leer woorden,\n<em>verdien tijd.</em>",
+  s3: "10 goed, 5 minuten verdiend. Ruim 10.000 woorden van A1 tot C2, TOEIC en meer.",
+  words: "10.000+ woorden",
+  h4: "Geen tijd meer?\nApps <em>blijven dicht.</em>",
+  s4: "Binnen je focustijdvakken gaan geblokkeerde apps alleen open zolang je nog tijd hebt.",
+  h5: "Jouw week,\n<em>jouw regels.</em>",
+  s5: "Teken tijdvakken op een weekrooster, elk met eigen apps en beloningen.",
+  freeOutside: "Buiten je tijdvakken geen limiet",
+  h6: "Zie je focus\n<em>groeien.</em>",
+  s6: "Focustijd, reeksen en je sterkste uren – 30 dagen in één oogopslag.",
+  h7: "Zet verleiding\n<em>op slot.</em>",
+  s7: "Een vergrendelde regel wijzigen? Plan de ontgrendeling en wacht 1–30 dagen.",
+  h8: "Alles blijft\n<em>op je telefoon.</em>",
+  s8: "De camera checkt alleen of je er bent. Beelden worden nooit opgeslagen of verstuurd.",
+  privacy: ["Gezichtsdetectie op je toestel", "Geen beelden opgeslagen of verstuurd", "Geen account nodig", "Geen analysegegevens verstuurd"],
+};

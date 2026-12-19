@@ -1,0 +1,26 @@
+// Ripen store image copy (italiano), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["it"] = {
+  tagline: "Fai maturare il tuo impegno.",
+  fgLine: "Concentrati o impara parole per guadagnare tempo nelle app.",
+  h1: "Guadagnati il\n<em>tempo sui social.</em>",
+  s1: "Concentrati o fai una serie di parole inglesi: guadagni tempo sulle app bloccate.",
+  h2: "Ogni sessione\n<em>dà i suoi frutti.</em>",
+  s2: "Completa 25 minuti, guadagnane 5. Se ti allontani dalla fotocamera, il timer si ferma.",
+  onDevice: "Rilevamento volto sul dispositivo",
+  h3: "Impara parole,\n<em>guadagna tempo.</em>",
+  s3: "10 risposte giuste, 5 minuti guadagnati. Oltre 10.000 parole dall’A1 al C2, TOEIC e altro.",
+  words: "10.000+ parole",
+  h4: "Tempo finito?\nApp <em>chiuse.</em>",
+  s4: "Nelle tue finestre di focus, le app bloccate si aprono solo finché hai tempo.",
+  h5: "La tua settimana,\n<em>le tue regole.</em>",
+  s5: "Disegna le finestre su una griglia settimanale, ognuna con le sue app e ricompense.",
+  freeOutside: "Nessun limite fuori dalle finestre",
+  h6: "Guarda i progressi\n<em>maturare.</em>",
+  s6: "Tempo di concentrazione, serie di giorni e le ore in cui rendi di più: 30 giorni a colpo d’occhio.",
+  h7: "Metti sotto chiave\n<em>i buoni propositi.</em>",
+  s7: "Per cambiare una regola bloccata, programma lo sblocco e attendi da 1 a 30 giorni.",
+  h8: "Tutto resta\n<em>sul tuo telefono.</em>",
+  s8: "La fotocamera verifica solo che tu ci sia. Nessuna immagine salvata o inviata.",
+  privacy: ["Rilevamento volto sul dispositivo", "Nessuna immagine salvata o inviata", "Nessun account richiesto", "Nessun dato analitico inviato"],
+};

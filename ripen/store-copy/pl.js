@@ -1,0 +1,26 @@
+// Ripen store image copy (polski), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["pl"] = {
+  tagline: "Niech wysiłek wyda owoce.",
+  fgLine: "Skup się lub ucz słówek, by zarobić czas w aplikacjach.",
+  h1: "Zarób na swój\n<em>czas w sieci.</em>",
+  s1: "Ukończ sesję skupienia lub zestaw słówek i zyskaj czas w zablokowanych aplikacjach.",
+  h2: "Każde skupienie\n<em>się opłaca.</em>",
+  s2: "25 minut skupienia to 5 minut nagrody. Odejdziesz od kamery – stoper się zatrzyma.",
+  onDevice: "Wykrywanie twarzy na urządzeniu",
+  h3: "Ucz się słówek,\n<em>zarabiaj czas.</em>",
+  s3: "10 dobrych odpowiedzi to 5 minut. Ponad 10 000 słów od A1 do C2, TOEIC i więcej.",
+  words: "10 000+ słów",
+  h4: "Brak czasu?\nApki <em>zamknięte.</em>",
+  s4: "W oknach skupienia zablokowane aplikacje otwierają się tylko, gdy masz jeszcze czas.",
+  h5: "Twój tydzień,\n<em>twoje zasady.</em>",
+  s5: "Narysuj okna na tygodniowej siatce – każde z własnymi aplikacjami i nagrodami.",
+  freeOutside: "Poza oknami bez limitów",
+  h6: "Zobacz, jak\n<em>rośnie skupienie.</em>",
+  s6: "Czas skupienia, serie i twoje najmocniejsze godziny – 30 dni w jednym miejscu.",
+  h7: "Zamknij pokusy\n<em>na klucz.</em>",
+  s7: "Aby zmienić zablokowaną zasadę, zaplanuj odblokowanie i odczekaj od 1 do 30 dni.",
+  h8: "Wszystko zostaje\n<em>w twoim telefonie.</em>",
+  s8: "Kamera sprawdza tylko, czy jesteś na miejscu. Żadne zdjęcia nie są zapisywane ani wysyłane.",
+  privacy: ["Wykrywanie twarzy na urządzeniu", "Bez zapisu i wysyłki zdjęć", "Bez zakładania konta", "Bez wysyłania analityki"],
+};

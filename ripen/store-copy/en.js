@@ -1,0 +1,26 @@
+// Ripen store image copy (English). Words inside the phone come from the app's ARB / strings.xml (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {}).en = {
+  tagline: 'Let your effort ripen.',
+  fgLine: 'Focus or learn words to earn app time.',
+  h1: 'Earn your\n<em>scroll time.</em>',
+  s1: 'Finish a focus session or a set of English words to earn time on blocked apps.',
+  h2: 'Every focus\n<em>pays off.</em>',
+  s2: 'Finish 25 minutes, get 5. Step away from the camera and the timer stops.',
+  onDevice: 'Face check on-device',
+  h3: 'Learn words,\n<em>earn time.</em>',
+  s3: 'Get 10 right, earn 5 minutes. 10,000+ words from CEFR A1–C2, TOEIC and more.',
+  words: '10,000+ words',
+  h4: 'No time left?\nApps <em>stay shut.</em>',
+  s4: 'During your windows, blocked apps open only while you have time left.',
+  h5: 'Your week,\n<em>your rules.</em>',
+  s5: 'Paint windows on a weekly grid, each with its own apps and rewards.',
+  freeOutside: 'No limits outside your windows',
+  h6: 'Watch your\n<em>focus grow.</em>',
+  s6: 'Focus time, streaks and the hours you focus most — 30 days at a glance.',
+  h7: 'Lock in\n<em>your resolve.</em>',
+  s7: 'Changing a locked rule means scheduling an unlock and waiting 1–30 days.',
+  h8: 'It all stays\n<em>on your phone.</em>',
+  s8: 'The camera only checks that you’re there. No images are ever saved or sent.',
+  privacy: ['Face detection on-device', 'No images saved or sent', 'No account needed', 'No analytics sent'],
+};

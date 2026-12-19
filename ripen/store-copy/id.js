@@ -1,0 +1,26 @@
+// Ripen store image copy (Bahasa Indonesia), written for this language. Words inside the phone come from the app (store-images-app-strings.js).
+// h = headline (\n breaks the line, <em> takes the accent colour), s = one or two lines under it. No prices, "free" or rankings.
+(window.STORE_COPY ||= {})["id"] = {
+  tagline: "Biarkan usahamu berbuah.",
+  fgLine: "Fokus atau belajar kosakata untuk dapat waktu main aplikasi.",
+  h1: "Waktu scroll-mu,\n<em>hasil usahamu.</em>",
+  s1: "Tuntaskan fokus atau satu set kosakata, dapat waktu untuk aplikasi yang diblokir.",
+  h2: "Setiap fokus\n<em>ada hasilnya.</em>",
+  s2: "Selesaikan 25 menit, dapat 5 menit. Menjauh dari kamera, timer pun berhenti.",
+  onDevice: "Deteksi wajah di perangkat",
+  h3: "Belajar kosakata,\n<em>dapat waktu.</em>",
+  s3: "Benar 10, dapat 5 menit. Lebih dari 10.000 kata CEFR A1–C2, TOEIC, dan lainnya.",
+  words: "10.000+ kata",
+  h4: "Waktu habis?\nAplikasi <em>terkunci.</em>",
+  s4: "Selama jadwal fokus, aplikasi yang diblokir hanya terbuka selagi waktumu masih ada.",
+  h5: "Minggumu,\n<em>aturanmu.</em>",
+  s5: "Gambar jadwal di grid mingguan, masing-masing dengan aplikasi dan hadiahnya sendiri.",
+  freeOutside: "Bebas di luar jadwal fokus",
+  h6: "Lihat fokusmu\n<em>terus tumbuh.</em>",
+  s6: "Waktu fokus, rentetan hari, dan jam saat kamu paling fokus — 30 hari dalam sekali lihat.",
+  h7: "Kunci\n<em>tekadmu.</em>",
+  s7: "Mengubah aturan yang terkunci harus dijadwalkan dulu, lalu menunggu 1–30 hari.",
+  h8: "Semuanya tetap\n<em>di ponselmu.</em>",
+  s8: "Kamera hanya memastikan kamu ada di tempat. Tak ada gambar yang disimpan atau dikirim.",
+  privacy: ["Deteksi wajah di perangkat", "Gambar tak disimpan atau dikirim", "Tanpa akun", "Tanpa kirim data analitik"],
+};
